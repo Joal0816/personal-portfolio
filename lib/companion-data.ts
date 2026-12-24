@@ -31,7 +31,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
   },
 }
 
-type ProjectIntent = 'terra' | 'educctv' | 'unichat' | 'oink' | 'slide' | 'aruga' | 'agap' | 'parcelsense' | 'labsentinel' | 'monitor' | 'miow' | 'oddjobs' | 'barangay' | 'assessment' | 'mpdetect' | 'snake' | 'oven' | 'kinesis' | 'vault' | 'pulse'
+type ProjectIntent = 'terra' | 'educctv' | 'thesis' | 'unichat' | 'oink' | 'slide' | 'aruga' | 'agap' | 'parcelsense' | 'labsentinel' | 'monitor' | 'miow' | 'oddjobs' | 'barangay' | 'assessment' | 'mpdetect' | 'snake' | 'oven' | 'kinesis' | 'vault' | 'pulse'
 type Intent = 'greeting' | 'who' | 'project' | ProjectIntent | 'skills' | 'awards' | 'education' | 'availability' | 'location' | 'contact' | 'resume' | 'pets' | 'joke' | 'help'
 type ReplySet = Record<Intent | 'fallback', string[]>
 
@@ -39,6 +39,7 @@ const INTENT_PATTERNS: Record<Intent, RegExp> = {
   greeting: /\b(hi|hello|hey|yo|howdy|sup|greetings|good\s+(morning|afternoon|evening))\b/i,
   who: /\b(who\s+are\s+you|what(?:'s|\s+is)\s+your\s+name|tell\s+me\s+about\s+(?:yourself|joal)|introduce\s+yourself)\b/i,
   terra: /\b(terra\s*impact|nasa(?:\s+space\s+apps?)?|space\s+apps?)\b/i,
+  thesis: /\b(thesis|undergraduate\s+research)\b/i,
   educctv: /\b(educctv(?:\s+academy)?|cctv\s+(?:trainer|academy)|dual\s+cctv)\b/i,
   unichat: /\b(unichat|uni\s+chat|anonymous\s+campus)\b/i,
   oink: /\b(o\.i\.n\.k\.?|oink|swine|thermal\s+fever)\b/i,
@@ -73,6 +74,7 @@ const INTENT_PATTERNS: Record<Intent, RegExp> = {
 
 const projectReplies: Record<ProjectIntent, string[]> = {
   terra: [`TerraImpact was Joal’s NASA Space Apps Challenge Iligan City 2026 project: a static dashboard exploring NASA vegetation and land-surface-temperature observations around Kulai, Johor. It received a Certificate of Recognition. Explore it: https://terraimpact.joalvergs.tech`, `NASA Space Apps pick: TerraImpact presents matched 2018–2025 satellite observations and clearly separates observations from hypothetical scenarios. Live dashboard: https://terraimpact.joalvergs.tech`],
+  thesis: ['Joal’s undergraduate thesis is in progress on a Raspberry Pi 4 project; public thesis details and links will be added once available.'],
   educctv: ['EduCCTV Academy is a live learning companion for the Dual CCTV System Trainer, with MyIIT Gmail magic-link sign-in and a course preview without signing in. Explore: https://educctv.joalvergs.tech'],
   unichat: ['UNICHAT is a live, university-email-gated anonymous 1-on-1 campus chat PWA, built with Next.js and Supabase. Explore: https://unichat.social'],
   oink: ['O.I.N.K. is a swine thermal-surveillance project built around an ESP32, MLX90640 thermal array, OpenCV processing, and Flutter telemetry. See the live platform: https://oink.joalvergs.tech'],
@@ -125,7 +127,7 @@ function catVoices(character: 'rera' | 'area'): ReplySet {
 }
 
 const REPLIES: Record<CharacterId, ReplySet> = { joal: JOAL, rera: catVoices('rera'), area: catVoices('area') }
-const INTENT_ORDER: Intent[] = ['terra','educctv','unichat','oink','slide','aruga','agap','parcelsense','labsentinel','monitor','miow','oddjobs','barangay','assessment','mpdetect','snake','oven','kinesis','vault','pulse','availability','education','awards','resume','contact','location','skills','project','pets','joke','who','greeting','help']
+const INTENT_ORDER: Intent[] = ['terra','educctv','thesis','unichat','oink','slide','aruga','agap','parcelsense','labsentinel','monitor','miow','oddjobs','barangay','assessment','mpdetect','snake','oven','kinesis','vault','pulse','availability','education','awards','resume','contact','location','skills','project','pets','joke','who','greeting','help']
 
 function pickRandom(items: string[]): string {
   return items[Math.floor(Math.random() * items.length)] ?? items[0] ?? 'Ask me about Joal’s portfolio.'

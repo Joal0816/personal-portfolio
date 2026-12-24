@@ -1,7 +1,9 @@
 'use client'
 
 import { useMemo, useState, useEffect, useRef, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import Image from 'next/image'
+import { motion, useReducedMotion } from 'motion/react'
 import {
   ArrowUpRight,
   ExternalLink,
@@ -21,6 +23,7 @@ import {
   projectCategories,
   projectPrimaryLink,
   projectThumb,
+  projectDisplay,
   type Project,
   type ProjectCategory,
 } from '@/lib/portfolio-data'
@@ -67,6 +70,8 @@ export function Projects() {
   const [selected, setSelected] = useState<Project | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [showAll, setShowAll] = useState(false)
+  const [hovered, setHovered] = useState<{ project: Project; left: number; top: number } | null>(null)
+  const reduceMotion = useReducedMotion()
   const triggerRef = useRef<HTMLElement | null>(null)
 
   const fullPlaceholder = 'Search by title, tool, or chip (STM32, FreeRTOS, YOLO…)'
@@ -139,6 +144,7 @@ export function Projects() {
   const listed = expanded ? visible : visible.slice(0, 6)
 
   function openProject(project: Project) {
+    setHovered(null)
     if (document.activeElement instanceof HTMLElement) triggerRef.current = document.activeElement
     setSelected(project)
     setModalOpen(true)
@@ -149,6 +155,26 @@ export function Projects() {
     if (!open) {
       requestAnimationFrame(() => triggerRef.current?.focus())
     }
+  }
+
+  function showHoverPreview(project: Project, element: HTMLElement) {
+    if (typeof window === 'undefined') return
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    const rect = element.getBoundingClientRect()
+    const width = 420
+    const height = 310
+    const gap = 16
+    let left = rect.right + gap
+    if (left + width > window.innerWidth - 12) left = rect.left - width - gap
+    if (left < 12) {
+      left = Math.max(12, Math.min(window.innerWidth - width - 12, rect.left + rect.width / 2 - width / 2))
+    }
+    const minTop = Math.min(88, Math.max(12, window.innerHeight - height - 12))
+    const top = Math.max(
+      minTop,
+      Math.min(window.innerHeight - height - 12, rect.top + rect.height / 2 - height / 2),
+    )
+    setHovered({ project, left, top })
   }
 
   return (
@@ -204,6 +230,8 @@ export function Projects() {
                 return (
                   <article
                     key={project.title}
+                    onPointerEnter={(event) => showHoverPreview(project, event.currentTarget)}
+                    onPointerLeave={() => setHovered(null)}
                     className="group grid grid-cols-[minmax(0,1fr)_2.75rem] gap-x-3 gap-y-1 px-3.5 py-2.5 transition-colors hover:bg-accent/25 md:grid-cols-[2rem_minmax(0,1.05fr)_minmax(0,1.45fr)_minmax(0,0.9fr)_minmax(0,1.05fr)_2.75rem] md:items-center"
                   >
                     <span className="measure hidden text-xs font-bold text-muted-foreground md:block">
@@ -252,11 +280,13 @@ export function Projects() {
                             href={project.demo}
                             target="_blank"
                             rel="noopener noreferrer"
-                            aria-label={`${project.demoLabel || 'Open live'}: ${project.title}`}
                             className="measure inline-flex max-w-full items-center gap-1.5 text-xs font-bold text-primary underline decoration-2 underline-offset-2 transition-colors hover:text-foreground"
                           >
                             <span className="truncate">{host}</span>
                             <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+                            <span className="sr-only">
+                              {' '}— {project.demoLabel || 'Open live'}: {project.title}
+                            </span>
                           </a>
                           {project.additionalLinks?.map((link) => (
                             <a
@@ -264,11 +294,13 @@ export function Projects() {
                               href={link.href}
                               target="_blank"
                               rel="noopener noreferrer"
-                              aria-label={`${link.label}: ${project.title}`}
                               className="measure inline-flex max-w-full items-center gap-1.5 text-xs font-bold text-primary underline decoration-2 underline-offset-2 transition-colors hover:text-foreground"
                             >
                               <span className="truncate">{hostOf(link.href) || link.label}</span>
                               <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+                              <span className="sr-only">
+                                {' '}— {link.label}: {project.title}
+                              </span>
                             </a>
                           ))}
                         </div>
@@ -366,11 +398,11 @@ export function Projects() {
                       'index-tab flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap border-r-2 border-foreground px-3.5 py-2.5 text-sm transition-colors last:border-r-0',
                       isActive
                         ? 'bg-foreground font-bold text-background'
-                        : 'font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground',
+                        : 'font-semibold text-foreground/75 hover:bg-secondary hover:text-foreground',
                     )}
                   >
                     <span>{f === 'All' ? 'Everything' : f}</span>
-                    <span className="measure text-[10px] opacity-75">{counts[f] || 0}</span>
+                    <span className="measure text-[10px]">{counts[f] || 0}</span>
                     {isActive && <span aria-hidden="true">✓</span>}
                   </button>
                 )
@@ -420,6 +452,8 @@ export function Projects() {
                   key={project.title}
                   data-project-date={project.date || ''}
                   data-project-pinned={project.pinned ? 'true' : 'false'}
+                  onPointerEnter={(event) => showHoverPreview(project, event.currentTarget)}
+                  onPointerLeave={() => setHovered(null)}
                   className="nb-card group grid grid-cols-[3.75rem_minmax(0,1fr)] items-start gap-2.5 p-2 transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)]"
                 >
                   <button
@@ -561,6 +595,61 @@ export function Projects() {
       </div>
 
       <ProjectModal project={selected} open={modalOpen} onOpenChange={handleModalOpenChange} />
+
+      {hovered && typeof document !== 'undefined'
+        ? createPortal(
+            <motion.div
+              key={`${hovered.project.title}-${hovered.left}-${hovered.top}`}
+              data-testid="project-hover-preview"
+              aria-hidden="true"
+              initial={reduceMotion ? false : { opacity: 0, scale: 0.94, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              style={{ left: hovered.left, top: hovered.top }}
+              className="pointer-events-none fixed z-[45] hidden w-[420px] max-w-[calc(100vw-2rem)] md:block"
+            >
+              <div className="nb-card-lg overflow-hidden bg-card">
+                <div className="relative flex h-[230px] items-center justify-center overflow-hidden border-b-2 border-foreground bg-secondary/55">
+                  {hovered.project.image !== '/placeholder.svg' ? (
+                    <Image
+                      src={projectDisplay(hovered.project.image)}
+                      alt=""
+                      fill
+                      sizes="420px"
+                      loading="eager"
+                      className="object-contain p-2"
+                    />
+                  ) : hovered.project.favicon ? (
+                    <Image
+                      src={hovered.project.favicon}
+                      alt=""
+                      width={96}
+                      height={96}
+                      className="size-24 object-contain"
+                    />
+                  ) : (
+                    <PackageCheck className="size-12 text-primary" aria-hidden="true" />
+                  )}
+                  <span className="nb-chip nb-chip-accent absolute left-2 top-2 !text-[10px]">
+                    Full preview · click for note
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 px-3 py-2">
+                  <p className="truncate font-display text-xs font-extrabold">{hovered.project.title}</p>
+                  <span
+                    className={cn(
+                      'nb-chip shrink-0 !text-[10px]',
+                      hovered.project.status === 'Live' ? 'nb-chip-live' : 'nb-chip-progress',
+                    )}
+                  >
+                    {hovered.project.status ?? 'In progress'}
+                  </span>
+                </div>
+              </div>
+            </motion.div>,
+            document.body,
+          )
+        : null}
     </section>
   )
 }

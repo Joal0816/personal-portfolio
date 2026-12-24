@@ -39,7 +39,7 @@ test('priority projects show evidence-backed status labels and working project l
   const firstRow = section.locator('article').first()
   await expect(firstRow).toContainText('MIOW — MSU-IIT IDS Online Workspace')
   await expect(firstRow).toContainText('In progress')
-  await expect(firstRow.getByRole('link', { name: 'Open MIOW LMS: MIOW — MSU-IIT IDS Online Workspace' })).toHaveAttribute(
+  await expect(firstRow.getByRole('link', { name: /miow-lms\.ter-ids\.online.*Open MIOW LMS/ })).toHaveAttribute(
     'href',
     'https://miow-lms.ter-ids.online',
   )

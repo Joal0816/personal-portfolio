@@ -31,7 +31,8 @@ export function Contact() {
     message: '',
   })
   const [errors, setErrors] = useState<Errors>({})
-  const [submitted, setSubmitted] = useState(false)
+  const [delivery, setDelivery] = useState<'idle' | 'sent' | 'fallback'>('idle')
+  const [isSending, setIsSending] = useState(false)
   const [lastDispatchedUrl, setLastDispatchedUrl] = useState('')
   const [lastMessageBody, setLastMessageBody] = useState('')
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
@@ -54,8 +55,9 @@ export function Contact() {
     return next
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (isSending) return
     const next = validate()
     setErrors(next)
     if (Object.keys(next).length > 0) return
@@ -86,14 +88,39 @@ export function Contact() {
 
     setLastDispatchedUrl(mailtoUrl)
     setLastMessageBody(`Subject: ${subjectStr}\n\n${bodyStr}`)
-    setSubmitted(true)
+    setIsSending(true)
+
+    let sent = false
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: values.name.trim(),
+          email: values.email.trim(),
+          subject: subjectStr,
+          message: values.message.trim(),
+          channel: targetChannel,
+        }),
+      })
+      sent = response.ok
+    } catch {
+      sent = false
+    }
+
+    setIsSending(false)
+    if (sent) {
+      setDelivery('sent')
+      return
+    }
+    setDelivery('fallback')
     window.location.href = mailtoUrl
   }
 
   function update(field: keyof typeof values, value: string) {
     setValues((v) => ({ ...v, [field]: value }))
     if (errors[field]) setErrors((e) => ({ ...e, [field]: undefined }))
-    if (submitted) setSubmitted(false)
+    if (delivery !== 'idle') setDelivery('idle')
   }
 
   return (
@@ -165,7 +192,12 @@ export function Contact() {
                       >
                         <div className="text-[11px] font-medium text-primary">{opt.note}</div>
                         <div className="mt-0.5 text-sm font-semibold">{opt.title}</div>
-                        <div className="mt-0.5 text-[10px] leading-snug text-muted-foreground">
+                        <div
+                          className={cn(
+                            'mt-0.5 text-[10px] leading-snug',
+                            targetChannel === opt.id ? 'text-accent-foreground' : 'text-muted-foreground',
+                          )}
+                        >
                           {opt.detail.includes('@') ? (
                             <EmailText email={opt.detail} />
                           ) : (
@@ -228,7 +260,22 @@ export function Contact() {
                   />
                 </Field>
 
-                {submitted && (
+                {delivery === 'sent' && (
+                  <div
+                    role="status"
+                    className="space-y-2 rounded-md border-2 border-foreground bg-secondary/70 p-4"
+                  >
+                    <div className="flex items-center gap-2 text-sm font-semibold text-primary">
+                      <CheckCircle2 className="size-4 shrink-0" />
+                      <span>Message sent — thanks! I&apos;ll get back to you soon.</span>
+                    </div>
+                    <p className="text-sm leading-relaxed text-foreground/85">
+                      Your note reached the inbox through the portfolio contact service.
+                    </p>
+                  </div>
+                )}
+
+                {delivery === 'fallback' && (
                   <div
                     role="status"
                     className="space-y-3 rounded-md border-2 border-foreground bg-secondary/70 p-4"
@@ -288,10 +335,11 @@ export function Contact() {
 
                 <button
                   type="submit"
-                  className="nb-btn nb-btn-primary min-h-[48px] w-full px-5"
+                  disabled={isSending}
+                  className="nb-btn nb-btn-primary min-h-[48px] w-full px-5 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Send className="size-4" aria-hidden="true" />
-                  <span>Open my mail app and send</span>
+                  <span>{isSending ? 'Sending…' : 'Send message'}</span>
                 </button>
               </form>
             </div>

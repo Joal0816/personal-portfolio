@@ -1,20 +1,14 @@
 import { test, expect } from '@playwright/test'
 
 /**
- * components/contact.tsx — the form validates client-side and dispatches by
- * building a mailto: URL (window.location.href = mailto:...). There is no
- * server contact endpoint; delivery happens through the visitor's mail app.
- *
- * Safety rule for this suite:
- *  - a best-effort init guard cancels mailto: navigations (Navigation API),
- *    and headless Chromium never launches external protocol handlers.
- * No real email is sent from these tests.
+ * components/contact.tsx — validates client-side, posts to /api/contact, and
+ * falls back to a mailto: dispatch when the server route is unavailable or not
+ * configured. The init script cancels mailto: navigations so headless Chromium
+ * never launches an external mail handler during tests.
  */
 test.describe('contact form', () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
-      // Best-effort: cancel any navigation attempt to the mailto: scheme so
-      // no external mail client can ever be launched during a test run.
       type NavigateEvent = {
         cancelable: boolean
         destination: { url: string }
@@ -41,28 +35,57 @@ test.describe('contact form', () => {
   })
 
   test('submitting the empty form shows validation errors', async ({ page }) => {
-    await page.getByRole('button', { name: 'Open my mail app and send' }).click()
+    await page.getByRole('button', { name: 'Send message' }).click()
 
     await expect(page.getByText('Please add your name.')).toBeVisible()
     await expect(page.getByText('Please add an email I can reply to.')).toBeVisible()
     await expect(page.getByText('Please write a message.')).toBeVisible()
   })
 
-  test('a filled form reaches the dispatch UI state', async ({ page }) => {
+  test('delivers through the server endpoint when configured', async ({ page }) => {
+    let posted: Record<string, unknown> | null = null
+    await page.route('**/api/contact', async (route) => {
+      posted = route.request().postDataJSON() as Record<string, unknown>
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true }),
+      })
+    })
+
     await page.getByLabel('Your name', { exact: true }).fill('Playwright Test')
     await page.getByLabel('Your email', { exact: true }).fill('test@example.com')
     await page.getByRole('textbox', { name: 'Message', exact: true }).fill('Automated test run — please ignore.')
+    await page.getByRole('button', { name: 'Send message' }).click()
 
-    await page.getByRole('button', { name: 'Open my mail app and send' }).click()
-
-    // The dispatch UI state (scoped to the form container to avoid companion toast)
     const statusBox = page.locator('#contact form').getByRole('status')
-    await expect(statusBox).toContainText(
-      'Your mail app should now be open with this message.',
-    )
+    await expect(statusBox).toContainText('Message sent')
+    expect(posted).toMatchObject({
+      name: 'Playwright Test',
+      email: 'test@example.com',
+      message: 'Automated test run — please ignore.',
+      channel: 'both',
+    })
+    expect(new URL(page.url()).pathname).toBe('/')
+  })
 
-    // Dispatch is client-side (mailto:); the page itself must not navigate
-    // away and no network request may fire.
+  test('falls back to the mailto dispatch UI when the endpoint is unavailable', async ({ page }) => {
+    await page.route('**/api/contact', async (route) => {
+      await route.fulfill({
+        status: 503,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: false, code: 'email_not_configured' }),
+      })
+    })
+
+    await page.getByLabel('Your name', { exact: true }).fill('Playwright Test')
+    await page.getByLabel('Your email', { exact: true }).fill('test@example.com')
+    await page.getByRole('textbox', { name: 'Message', exact: true }).fill('Automated fallback run — please ignore.')
+    await page.getByRole('button', { name: 'Send message' }).click()
+
+    const statusBox = page.locator('#contact form').getByRole('status')
+    await expect(statusBox).toContainText('Your mail app should now be open with this message.')
+    await expect(statusBox.getByRole('button', { name: /Copy message/ })).toBeVisible()
     expect(new URL(page.url()).pathname).toBe('/')
   })
 })

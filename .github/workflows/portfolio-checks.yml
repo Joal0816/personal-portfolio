@@ -3,6 +3,8 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
 permissions:
   contents: read
 jobs:
@@ -35,3 +37,17 @@ jobs:
         with:
           node-version: 24
       - run: node --experimental-strip-types scripts/check-deployment.mjs https://joalvergs.tech
+  external-links:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --experimental-strip-types scripts/check-links.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: link-check-results
+          path: docs/link-check-results.json

@@ -117,7 +117,7 @@ export default function RootLayout({
         {children}
         <AiCompanion />
         <SwRegister />
-        <script defer src="https://pulse.joalvergs.tech/p.js" data-site="root" />
+        <script defer src="/p.js" data-site="root" />
       </body>
     </html>
   )

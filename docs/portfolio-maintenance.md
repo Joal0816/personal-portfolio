@@ -8,17 +8,27 @@ All project and certificate content lives in `lib/portfolio-data.ts`.
 
 ## Project dates and selected work
 
-Project dates are evidence dates, not claimed completion dates. Sixteen projects have a verified repository creation date or a documented showcase date; twelve have no date and appear last in either sort direction. Each dated project records its ISO date, label, and source. Repository timestamps were checked through GitHub on October 19, 2026. Agap AI uses the IEEE Sumpai event date already recorded on its certificate; TerraImpact uses the NASA Space Apps Challenge Iligan City event date recorded on its certificate.
+Project dates are evidence dates, not claimed completion dates. Twenty-nine projects are listed: sixteen have a verified repository creation date or a documented showcase date, and thirteen have no date and appear last in either sort direction. Each dated project records its ISO date, label, and source. Repository timestamps were checked through GitHub on October 19, 2026. Agap AI uses the IEEE Sumpai event date already recorded on its certificate; TerraImpact uses the NASA Space Apps Challenge Iligan City event date recorded on its certificate. Thesis — Raspberry Pi Project is an explicit In progress placeholder using `/placeholder.svg`.
 
-Use `featured: true` for the Selected work ledger entries; `selectedRank: 1` on MIOW puts it first, and each selected entry needs an explicit `status` of `Live` or `In progress` (the ledger Status column never renders `badge` copy). `additionalLinks` lists alias deployed domains and is rendered alongside the primary `demo` link in the ledger, index and modal. The full index follows `sortProjects` (pinned first, then dated work, undated last), shows six rows until expanded or filtered, and supports secondary shelves such as Research & Academic via `secondaryCategories`. `outcome` holds a concise result supported by the existing project description, feature list, or award record. Do not add unsupported metrics.
+Use `featured: true` for the ten Selected work ledger entries; `selectedRank: 1` on MIOW (In progress) puts it first, followed by EduCCTV Academy (`selectedRank: 2`, Live), and each selected entry needs an explicit `status` of `Live` or `In progress` (the ledger Status column never renders `badge` copy). `additionalLinks` lists alias deployed domains and is rendered alongside the primary `demo` link in the ledger, index and modal; SLIDE's `slide.akios.site` primary link and `slide.joalvergs.tech` alias both appear as deployed links. The full index follows `sortProjects` (pinned first, then dated work, undated last), shows six rows until expanded or filtered, and supports secondary shelves such as Research & Academic via `secondaryCategories`. `outcome` holds a concise result supported by the existing project description, feature list, or award record. Do not add unsupported metrics.
 
-O.I.N.K.'s source repository is private; its public demo remains available. TerraImpact's source repository is also private, so only the live dashboard is linked. Agap AI's former repository returns 404 and its source link is omitted. ARUGA has no public source link in the data (repo omitted). Microplastic detection links to Joseph's public `Joal0816/Mp-Detect` repository; its date provenance still records the original research repository. Generic GitHub profile links are labeled as a developer profile rather than project source code.
+O.I.N.K.'s source repository is private; its public demo remains available. TerraImpact's source repository is also private, so only the live dashboard is linked and `sourceNote` explains the omission. Agap AI's former repository returns 404 and its source link is omitted. ARUGA has no public source link in the data (repo omitted). Microplastic detection links to Joseph's public `Joal0816/Mp-Detect` repository; its date provenance still records the original research repository. Generic GitHub profile links are labeled as a developer profile rather than project source code. The street address is not published; phone and both emails remain visible contact routes.
+
+## Contact and telemetry
+
+`POST /api/contact` caps request bodies at 16 KB, validates name, email, subject (single-line, no CR/LF), message and the `channel` enum (`both`, `institutional`, `personal`), and applies an in-memory, per-server-instance rate limit of 5 requests per 10 minutes keyed by `x-real-ip` or the rightmost `x-forwarded-for` hop. It sends mail through Resend only when `RESEND_API_KEY` is set; without the key it returns 503 and sends no external mail. Default recipients are the school address for `institutional`, the personal address for `personal`, and both for `both`; `CONTACT_TO_EMAIL` (comma-separated) overrides them, and `CONTACT_FROM_EMAIL` defaults to `onboarding@resend.dev`. The form UI falls back to mailto plus copy-message when server delivery is unavailable. `tests/e2e/contact-form.spec.ts` stubs both UI paths and `tests/unit/api-routes.spec.ts` covers the route validation, delivery and rate-limit paths.
+
+The Pulse tracker script is self-hosted at `public/p.js`; the browser posts to `/api/track`, which accepts only the sanitized `site: "root"` pageview/event shape (8 KB body cap, 2 KB extra cap, text/length validation, 60 requests per minute per IP) and forwards that clean payload to `https://pulse.joalvergs.tech/api/track` with a short timeout. Unknown fields are dropped; `@vercel/analytics` is not used. Production `next.config.mjs` sends a CSP (`default-src 'self'`; script/style `'self' 'unsafe-inline'`; img `'self' data: blob:`; connect-src `'self'`; frame/object `'none'`; frame-ancestors `'none'`) plus nosniff, referrer, frame and permissions headers; development omits the CSP.
+
+## Résumé and CV
+
+`public/resume.pdf` and `public/cv.pdf` are the published downloads and include the Thesis and EduCCTV entries. They are synced with `artifacts/resume/resume.{html,pdf,docx}` and `artifacts/cv/cv.{html,pdf,docx}`; DOCX files are generated from the HTML via LibreOffice (MS Word 2007 XML filter), and PDFs are rendered and visually verified. The duplicate `artifacts/resume/VERGARA CV 2026.*` and any duplicate public CV PDF were removed. After changing either document, update the content hashes in `profile.resumeUrl` and `profile.cvUrl`; `check:content` and `check:deployment` verify them.
 
 ## Certificates and preview provenance
 
 The NASA Space Apps Challenge Iligan City 2026 Certificate of Recognition is the latest certificate. Startup Basics 101 remains the latest technopreneurship certificate: its displayed September 24, 2026 date is the event date printed on the certificate, and the document was issued September 25. It appears under Everything and Data & entrepreneurship, while the latest-certificate spotlight follows the newest entry.
 
-Every JPEG under `public/certificates/previews/` is a first-page rasterization of the corresponding local PDF in `certifications`. Small optimised tiles live in `public/projects/thumbs/`, `public/projects/display/`, `public/certificates/thumbs/` and `public/certificates/display/`; they derive from project screenshots and certificate previews and are validated by `check:content`. Regenerate them after replacing a source image with `pnpm run generate:thumbs`. No images were generated or invented. Image certificates use their existing scans. The NASA Space Apps certificate was cropped and rotated from the supplied photograph. Regenerate PDF previews with Poppler installed:
+Every JPEG under `public/certificates/previews/` is a first-page rasterization of the corresponding local PDF in `certifications`. Small optimised tiles live in `public/projects/thumbs/` (360px wide) and `public/projects/display/` (1100px), plus `public/certificates/thumbs/` (520px) and `public/certificates/display/` (1000px); they derive from project screenshots and certificate previews via `pnpm run generate:thumbs` (Playwright Chromium + canvas), are selected by the `projectThumb`/`projectDisplay` helpers, and are validated by `check:content`. Regenerate them whenever a source image, project list, or certificate entry changes. Next image optimization is enabled (`sharp` is a dependency; `images.unoptimized` was removed). No images were generated or invented. Image certificates use their existing scans. The NASA Space Apps certificate was cropped and rotated from the supplied photograph. Regenerate PDF previews with Poppler installed:
 
 ```sh
 node --experimental-strip-types scripts/generate-certificate-previews.mjs
@@ -32,16 +42,23 @@ Use Node 24 and the pinned pnpm version in `package.json`. Production builds use
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm run check
-pnpm test
+pnpm run generate:thumbs
+pnpm run check:content
+pnpm run typecheck
 pnpm run build
+pnpm test
 pnpm run check:links
 pnpm run check:deployment -- https://your-preview-or-production-url
 ```
 
-The content check verifies dates, provenance, local assets, duplicates, and navigation anchors. The browser suite checks sorting, certificate visibility, keyboard focus, contact behavior, themes, project dialogs, and overflow from 360px phones through tablets. Link checks write `docs/link-check-results.json`. HTTP 401/403/429 and LinkedIn's 999 response mean restricted automated access, not proof of a broken link; network failures are recorded as unverified. The deployment smoke check fails on stale HTML or missing key files.
+The content check verifies dates, provenance, local assets (including derived thumbs/display images and résumé/CV hashes), duplicates, and navigation anchors. The browser suite currently reports 121 passed and 3 skipped (two viewport-guarded checks plus the existing expected skip); it covers axe WCAG A/AA on home light/dark, dialogs and chat, reduced-motion rendering, 200% zoom reflow, low-end WebGL fallback, project hover previews, sorting, certificate visibility, keyboard focus, contact form paths, themes, project dialogs, and overflow from 360px phones through tablets, with unit coverage for the contact and Pulse proxy routes. Link checks cover `additionalLinks` and write `docs/link-check-results.json`; the last run checked 43 URLs with 0 failed and 3 restricted (Hackster 403, LinkedIn 999), which are expected and should be spot-checked manually — HTTP 401/403/429 and LinkedIn's 999 mean restricted automated access, not proof of a broken link; network failures are recorded as unverified. The deployment smoke check fails on stale HTML, missing key files, or résumé/CV hash mismatches.
 
-GitHub Actions verifies frozen dependency installation, content, the production build, types, and browser tests on pushes and pull requests. Run its manual trigger after deployment to check the public domain.
+GitHub Actions (`.github/workflows/portfolio-checks.yml`):
+- `verify` runs on pushes, pull requests, manual dispatches, and the weekly Monday schedule: frozen install, `check:content`, `build`, `typecheck`, and Playwright browser tests.
+- `deployment-smoke` runs only on `workflow_dispatch` and checks `https://joalvergs.tech`.
+- `external-links` runs on the weekly `schedule` and `workflow_dispatch`, running `node --experimental-strip-types scripts/check-links.mjs` and uploading `docs/link-check-results.json`.
+
+Run the manual trigger after deployment to check the public domain; restricted hosts remain manual spot-checks.
 
 ## Why the certificate was absent from production
 

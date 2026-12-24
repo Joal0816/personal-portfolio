@@ -90,9 +90,11 @@ primitives. Do not introduce a second token set or utility layer.
 - **Projects:** Selected work ledger ranks MIOW first (`selectedRank: 1`, status
   In progress), then the remaining featured live builds; the Status column renders only
   Live / In progress chips (`nb-chip-live` / `nb-chip-progress`), never evidence-badge
-  copy. Alias domains (`additionalLinks`, e.g. `slide.akios.site` and
+  copy. Alias domains (`additionalLinks`, e.g. SLIDE's `slide.akios.site` and
   `slide.joalvergs.tech`) render together as deployed links in the ledger, index and
-  modal. Clicking a row opens the detail dialog. The full
+  modal. Hovering a project row or card shows a floating 420px full-image preview
+  (desktop fine-pointer hover only), and clicking opens the detail
+  dialog. The modal uses optimised display images and has no code snippet section. The full
   index collapses to six rows by default and expands on demand or when filtering/search.
   Domain tabs and tag chips filter client-side; pinned projects stay first inside the
   chronological index.
@@ -100,7 +102,7 @@ primitives. Do not introduce a second token set or utility layer.
   overrides it on later visits. The inline `THEME_INIT` script runs before paint.
 - **Certifications:** latest spotlight + 2/3/5-column contact sheet of optimised
   thumbnails; collapsible to eight entries until “Show all”. The viewer opens the
-  original PDF/scan.
+  original PDF/scan via an optimised display preview, with a link to the original.
 - **Companion:** pocket-notebook chat panel with three characters, grounded replies,
   linkified URLs/emails, per-character sessionStorage threads, clear button and full
   focus/escape handling.

@@ -14,7 +14,7 @@ function asset(path) {
   assert(insidePublic && existsSync(file), `Missing public asset: ${path}`)
 }
 assert.equal(new Set(projects.map((p) => p.title)).size, projects.length, 'Duplicate project titles')
-assert.equal(projects.length, 28, 'Expected all 28 portfolio projects')
+assert.equal(projects.length, 29, 'Expected all 29 portfolio projects')
 assert.equal(new Set(certifications.map((c) => c.name)).size, certifications.length, 'Duplicate certificates')
 for (const project of projects) {
   asset(project.image)

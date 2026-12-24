@@ -391,8 +391,31 @@
     opacity: 0.95;
   }
 
-  /* Photo print: paper matte + heavy ink border + hard shadow */
+  /* Photo print: paper matte + heavy ink border + hard shadow.
+     Always light paper, so its tokens stay light inside dark themes. */
   .photo-print {
+    --background: #f4efe2;
+    --foreground: #17140f;
+    --card: #fbf7ec;
+    --card-foreground: #17140f;
+    --popover: #fbf7ec;
+    --popover-foreground: #17140f;
+    --primary: #8a1c2b;
+    --primary-foreground: #fff9f0;
+    --secondary: #e7dfcb;
+    --secondary-foreground: #17140f;
+    --muted: #e9e2d0;
+    --muted-foreground: #57503f;
+    --accent: #e9b64b;
+    --accent-foreground: #17140f;
+    --destructive: #b3261e;
+    --destructive-foreground: #fff9f0;
+    --border: #17140f;
+    --input: #17140f;
+    --ring: #1d4ed8;
+    --hand: #6b3a1f;
+    --olive: #2f6b3b;
+    --foil: #e9b64b;
     background: var(--photo-matte);
     color: #17140f;
     border: 2px solid var(--foreground);
@@ -710,6 +733,13 @@
 .animate-companion-dot-3 {
   animation: companion-dot-rise 1.3s ease-in-out infinite;
   animation-delay: 360ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-paper {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

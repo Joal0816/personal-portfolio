@@ -24,8 +24,8 @@ export const profile = {
   },
   phone: '+63 947-589-2995',
   website: 'https://joalvergs.tech',
-  resumeUrl: '/resume.pdf?v=b875b7f27d2e',
-  cvUrl: '/cv.pdf?v=6c60592053db',
+  resumeUrl: '/resume.pdf?v=73686b6d4825',
+  cvUrl: '/cv.pdf?v=68580f7e7dca',
   status: 'Seeking a 700-hour OJT placement · 40 hours per week',
   tagline: 'I build full-stack web and mobile apps, applied AI/ML workflows, firmware, and systems that connect software with hardware.',
   intro:
@@ -1008,6 +1008,26 @@ const projectEntries: Project[] = [
       'Drop Velocity Thresholding',
       'Emergency Telemetry Alert',
     ],
+  },
+  {
+    title: 'Thesis — Raspberry Pi Project',
+    status: 'In progress',
+    category: 'Research & Academic',
+    role: 'Undergraduate Researcher & Developer',
+    badge: 'Undergraduate thesis · in progress',
+    description:
+      'Ongoing undergraduate thesis work built on the Raspberry Pi 4 Model B.',
+    longDescription:
+      'Ongoing undergraduate thesis work at MSU-IIT using the Raspberry Pi 4 Model B as the target hardware. Public thesis details, results, and links will be added once they are available.',
+    features: [
+      'Undergraduate thesis work on Raspberry Pi 4 Model B hardware.',
+      'Public scope, results, and links will be added once available.',
+    ],
+    image: '/placeholder.svg',
+    tags: ['Raspberry Pi 4', 'Undergraduate Thesis', 'Research'],
+    demo: '',
+    repo: '',
+    sourceNote: 'Thesis details are not public yet; this entry will be expanded when available.',
   },
   {
     title: 'EduCCTV Academy — Dual CCTV System Trainer',

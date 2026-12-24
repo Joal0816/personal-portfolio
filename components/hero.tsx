@@ -63,6 +63,7 @@ const boards: Board[] = [
     core: 'Quad Cortex-A72',
     clock: '1.5 GHz',
     signal: '40-pin GPIO · Linux',
+    projectTitle: 'Thesis — Raspberry Pi Project',
   },
 ]
 
