@@ -16,9 +16,19 @@ O.I.N.K.'s source repository is private; its public demo remains available. Terr
 
 ## Contact and telemetry
 
-`POST /api/contact` caps request bodies at 16 KB, validates name, email, subject (single-line, no CR/LF), message and the `channel` enum (`both`, `institutional`, `personal`), and applies an in-memory, per-server-instance rate limit of 5 requests per 10 minutes keyed by `x-real-ip` or the rightmost `x-forwarded-for` hop. It sends mail through Resend only when `RESEND_API_KEY` is set; without the key it returns 503 and sends no external mail. Default recipients are the school address for `institutional`, the personal address for `personal`, and both for `both`; `CONTACT_TO_EMAIL` (comma-separated) overrides them, and `CONTACT_FROM_EMAIL` defaults to `onboarding@resend.dev`. The form UI falls back to mailto plus copy-message when server delivery is unavailable. `tests/e2e/contact-form.spec.ts` stubs both UI paths and `tests/unit/api-routes.spec.ts` covers the route validation, delivery and rate-limit paths.
+`POST /api/contact` caps request bodies at 16 KB and validates name, email, subject (single-line, no CR/LF), message and the `channel` enum (`both`, `institutional`, `personal`). Production enforces a distributed Vercel WAF rate limit of 5 POST requests per 10 minutes per IP on `/api/contact` (rule `Contact form rate limit (5 per 10 min)`, fixed window, per-region edge counters). The route also keeps an in-memory limiter of 5 requests per 10 minutes keyed by `x-real-ip` or the rightmost `x-forwarded-for` hop as a local/test and defense-in-depth fallback. It sends mail through Resend only when `RESEND_API_KEY` is set; without the key it returns 503 and sends no external mail. Default recipients are the school address for `institutional`, the personal address for `personal`, and both for `both`; `CONTACT_TO_EMAIL` (comma-separated) overrides them, and `CONTACT_FROM_EMAIL` defaults to `onboarding@resend.dev`. The form UI falls back to mailto plus copy-message when server delivery is unavailable. `tests/e2e/contact-form.spec.ts` stubs both UI paths and `tests/unit/api-routes.spec.ts` covers the route validation, delivery and rate-limit paths.
 
-The Pulse tracker script is self-hosted at `public/p.js`; the browser posts to `/api/track`, which accepts only the sanitized `site: "root"` pageview/event shape (8 KB body cap, 2 KB extra cap, text/length validation, 60 requests per minute per IP) and forwards that clean payload to `https://pulse.joalvergs.tech/api/track` with a short timeout. Unknown fields are dropped; the tracker stores its session ID in `sessionStorage` only and sets no cookies, and `@vercel/analytics` is not used. Production `next.config.mjs` sends a CSP (`default-src 'self'`; script/style `'self' 'unsafe-inline'`; img `'self' data: blob:`; connect-src `'self'`; frame/object `'none'`; frame-ancestors `'none'`) plus nosniff, referrer, frame and permissions headers; development omits the CSP.
+```sh
+npx vercel@latest firewall rules add "Contact form rate limit (5 per 10 min)" \
+  --condition '{"type":"path","op":"eq","value":"/api/contact"}' \
+  --condition '{"type":"method","op":"eq","value":"POST"}' \
+  --action rate_limit --rate-limit-requests 5 --rate-limit-window 600 \
+  --rate-limit-keys ip --rate-limit-action rate_limit \
+  --description "Distributed per-IP rate limit for POST /api/contact: 5 requests per 10 minutes."
+npx vercel@latest firewall publish
+```
+
+The Pulse tracker script is self-hosted at `public/p.js`; the browser posts to `/api/track`, which accepts only the sanitized `site: "root"` pageview/event shape (8 KB body cap, 2 KB extra cap, text/length validation, in-route in-memory limiter of 60 requests per minute per IP) and forwards that clean payload to `https://pulse.joalvergs.tech/api/track` with a short timeout. Unknown fields are dropped; the tracker stores its session ID in `sessionStorage` only and sets no cookies, and `@vercel/analytics` is not used. Production `next.config.mjs` sends a CSP (`default-src 'self'`; script/style `'self' 'unsafe-inline'`; img `'self' data: blob:`; connect-src `'self'`; frame/object `'none'`; frame-ancestors `'none'`) plus nosniff, referrer, frame and permissions headers; development omits the CSP.
 
 ## Résumé and CV
 
@@ -53,12 +63,21 @@ pnpm run check:deployment -- https://your-preview-or-production-url
 
 The content check verifies dates, provenance, local assets (including derived thumbs/display images and résumé/CV hashes), duplicates, and navigation anchors. The browser suite currently reports 122 passed and 4 skipped (three viewport-guarded checks plus the existing expected skip); it covers axe WCAG A/AA on home light/dark, dialogs and chat, reduced-motion rendering, 200% zoom reflow, low-end WebGL fallback, project hover previews, sorting, certificate visibility, keyboard focus, contact form paths, themes, project dialogs, and overflow from 360px phones through tablets, with unit coverage for the contact and Pulse proxy routes. Link checks cover `additionalLinks` and write `docs/link-check-results.json`; the last run checked 43 URLs with 0 failed and 3 restricted (Hackster 403, LinkedIn 999), which are expected and should be spot-checked manually — HTTP 401/403/429 and LinkedIn's 999 mean restricted automated access, not proof of a broken link; network failures are recorded as unverified. The deployment smoke check fails on stale HTML, missing key files, or résumé/CV hash mismatches.
 
+Production verification (2026-12-25, `https://www.joalvergs.tech`):
+- axe WCAG 2.0/2.1 A+AA: 0 violations on the home page in dark and light themes, project modal, certificate dialog and chat companion.
+- Accessibility tree: `main`, `navigation`, `banner` and `contentinfo` landmarks present, 35 headings, 51 links and 76 buttons, with 0 unnamed interactive controls.
+- Reduced motion: projects heading has 0 hidden ancestors; 640x400 (200% zoom) reflow showed 0 horizontal overflow and the hero CTA navigated to `#projects`.
+- Low-end emulation (360x800, 4x CPU throttle, WebGL disabled): DOM and hero loaded in about 3.1s, Pocket bench fallback stayed usable, 0 page errors.
+- Keyboard-only pass: skip link, brand, primary nav, CV, theme toggle and hero CTA are reachable; project dialog opens with Enter and Escape restores focus to its trigger.
+- Contact WAF: five `POST /api/contact` requests returned 400 `invalid_email`, and the sixth returned Vercel WAF 429; the distributed rule is live.
+- Restricted links spot-checked in Chromium: both Hackster write-ups load with their expected project titles; LinkedIn redirects signed-out visitors to its authwall, which is expected.
+
 GitHub Actions (`.github/workflows/portfolio-checks.yml`):
 - `verify` runs on pushes, pull requests, manual dispatches, and the weekly Monday schedule: frozen install, `check:content`, `build`, `typecheck`, and Playwright browser tests.
 - `deployment-smoke` runs only on `workflow_dispatch` and checks `https://joalvergs.tech`.
 - `external-links` runs on the weekly `schedule` and `workflow_dispatch`, running `node --experimental-strip-types scripts/check-links.mjs` and uploading `docs/link-check-results.json`.
 
-Run the manual trigger after deployment to check the public domain; restricted hosts remain manual spot-checks.
+Run the manual trigger after deployment to check the public domain; restricted hosts are spot-checked manually (last check 2026-12-25: both Hackster write-ups load with expected titles in Chromium; LinkedIn redirects signed-out visitors to its authwall).
 
 ## Why the certificate was absent from production
 
