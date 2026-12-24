@@ -70,7 +70,12 @@ export function Projects() {
   const [selected, setSelected] = useState<Project | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [showAll, setShowAll] = useState(false)
-  const [hovered, setHovered] = useState<{ project: Project; left: number; top: number } | null>(null)
+  const [hovered, setHovered] = useState<{
+    project: Project
+    left: number
+    top: number
+    width: number
+  } | null>(null)
   const reduceMotion = useReducedMotion()
   const triggerRef = useRef<HTMLElement | null>(null)
 
@@ -164,9 +169,18 @@ export function Projects() {
     const width = 420
     const height = 310
     const gap = 16
+    const minOutsideWidth = 320
     let left: number
+    let previewWidth = width
     if (element.dataset.previewSide === 'right') {
-      left = Math.max(12, Math.min(window.innerWidth - width - 12, rect.right - width))
+      const outsideRight = rect.right + gap
+      const availableRight = window.innerWidth - 12 - outsideRight
+      if (availableRight >= minOutsideWidth) {
+        left = outsideRight
+        previewWidth = Math.min(width, availableRight)
+      } else {
+        left = Math.max(12, Math.min(window.innerWidth - width - 12, rect.right - width))
+      }
     } else {
       left = rect.right + gap
       if (left + width > window.innerWidth - 12) left = rect.left - width - gap
@@ -179,7 +193,7 @@ export function Projects() {
       minTop,
       Math.min(window.innerHeight - height - 12, rect.top + rect.height / 2 - height / 2),
     )
-    setHovered({ project, left, top })
+    setHovered({ project, left, top, width: previewWidth })
   }
 
   return (
@@ -611,11 +625,11 @@ export function Projects() {
               initial={reduceMotion ? false : { opacity: 0, scale: 0.94, y: 8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-              style={{ left: hovered.left, top: hovered.top }}
-              className="pointer-events-none fixed z-[45] hidden w-[420px] max-w-[calc(100vw-2rem)] md:block"
+              style={{ left: hovered.left, top: hovered.top, width: hovered.width }}
+              className="pointer-events-none fixed z-[45] hidden max-w-[calc(100vw-2rem)] md:block"
             >
               <div className="nb-card-lg overflow-hidden bg-card">
-                <div className="relative flex h-[230px] items-center justify-center overflow-hidden border-b-2 border-foreground bg-secondary/55">
+                <div className="relative flex aspect-[420/230] w-full items-center justify-center overflow-hidden border-b-2 border-foreground bg-secondary/55">
                   {hovered.project.image !== '/placeholder.svg' ? (
                     <Image
                       src={projectDisplay(hovered.project.image)}

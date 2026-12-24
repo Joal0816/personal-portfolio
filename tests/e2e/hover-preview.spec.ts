@@ -88,4 +88,26 @@ test.describe('project hover previews', () => {
     await page.mouse.move(2, 2)
     await expect(preview).toBeHidden()
   })
+
+  test('wide desktop places the ledger preview outside the table on the right', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'wide placement uses the desktop project')
+    await page.setViewportSize({ width: 1920, height: 1080 })
+    await blockExternal(page)
+    await page.goto('/')
+
+    const preview = page.getByTestId('project-hover-preview')
+    const ledgerRow = page.locator('#projects article').first()
+    await scrollToCenterAndHover(page, ledgerRow)
+    await expect(preview).toBeVisible()
+
+    const rowBox = await ledgerRow.boundingBox()
+    const previewBox = await preview.boundingBox()
+    expect(rowBox).not.toBeNull()
+    expect(previewBox).not.toBeNull()
+    expect(previewBox!.x).toBeGreaterThanOrEqual(rowBox!.x + rowBox!.width + 8)
+    expect(previewBox!.x + previewBox!.width).toBeLessThanOrEqual(1920 - 8)
+    expect(previewBox!.width).toBeGreaterThanOrEqual(320)
+  })
 })
