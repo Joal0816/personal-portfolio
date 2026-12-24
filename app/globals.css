@@ -5,10 +5,10 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
-  --font-note: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
-  --font-mono: "SF Mono", Menlo, Monaco, Consolas, ui-monospace, monospace;
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-note: var(--font-caveat), "Segoe Print", cursive;
+  --font-mono: var(--font-spline-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -26,6 +26,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -49,113 +50,118 @@
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: calc(var(--radius) * 1.3);
+  --radius-2xl: calc(var(--radius) * 1.6);
+  --radius-3xl: calc(var(--radius) * 2);
+  --radius-4xl: calc(var(--radius) * 2.4);
 }
 
 /* ==========================================================================
-   THE LAB NOTEBOOK — daylight page (light)
-   Paper: pale olive-grey quadrille · Ink: graphite · Accent: regalia maroon
-   Details: gold foil stamp, masking tape, photo prints with white borders
+   FIELD NOTES — daylight page (light)
+   Warm paper · heavy ink rules · flat maroon + gold · hard offset shadows
    ========================================================================== */
-:root {
+:root,
+.light {
   color-scheme: light;
-  --background: #f5f5f7;
-  --foreground: #1d1d1f;
-  --card: rgba(255, 255, 255, 0.85);
-  --card-foreground: #1d1d1f;
-  --popover: rgba(255, 255, 255, 0.95);
-  --popover-foreground: #1d1d1f;
-  --primary: #0071e3;
-  --primary-foreground: #ffffff;
-  --cloth: #1d1d1f;
-  --cloth-foreground: #f5f5f7;
-  --secondary: #e8e8ed;
-  --secondary-foreground: #1d1d1f;
-  --muted: #e5e5ea;
-  --muted-foreground: #66666c;
-  --accent: #e8f2fe;
-  --accent-foreground: #0071e3;
-  --destructive: #ff3b30;
-  --border: rgba(0, 0, 0, 0.08);
-  --input: rgba(0, 0, 0, 0.06);
-  --ring: #0071e3;
-  --chart-1: #0071e3;
-  --chart-2: #34c759;
-  --chart-3: #ff9500;
-  --chart-4: #af52de;
-  --chart-5: #5856d6;
-  --foil: #f5f5f7;
-  --tape: rgba(0, 0, 0, 0.05);
-  --graphite: #86868b;
-  --hand: #1d1d1f;
-  --olive: #34c759;
-  --radius: 0.875rem;
-  --sidebar: #f5f5f7;
-  --sidebar-foreground: #1d1d1f;
-  --sidebar-primary: #0071e3;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e8f2fe;
-  --sidebar-accent-foreground: #0071e3;
-  --sidebar-border: rgba(0, 0, 0, 0.08);
-  --sidebar-ring: #0071e3;
+  --background: #f4efe2;
+  --foreground: #17140f;
+  --card: #fbf7ec;
+  --card-foreground: #17140f;
+  --popover: #fbf7ec;
+  --popover-foreground: #17140f;
+  --primary: #8a1c2b;
+  --primary-foreground: #fff9f0;
+  --cloth: #17140f;
+  --cloth-foreground: #f4efe2;
+  --secondary: #e7dfcb;
+  --secondary-foreground: #17140f;
+  --muted: #e9e2d0;
+  --muted-foreground: #57503f;
+  --accent: #e9b64b;
+  --accent-foreground: #17140f;
+  --destructive: #b3261e;
+  --destructive-foreground: #fff9f0;
+  --border: #17140f;
+  --input: #17140f;
+  --ring: #1d4ed8;
+  --chart-1: #8a1c2b;
+  --chart-2: #2f6b3b;
+  --chart-3: #c9861a;
+  --chart-4: #5b3a8c;
+  --chart-5: #1f5f7a;
+  --foil: #e9b64b;
+  --tape: rgba(233, 182, 75, 0.62);
+  --graphite: #4b4538;
+  --hand: #6b3a1f;
+  --olive: #2f6b3b;
+  --photo-matte: #fffdf6;
+  --radius: 0.5rem;
+  --sidebar: #fbf7ec;
+  --sidebar-foreground: #17140f;
+  --sidebar-primary: #8a1c2b;
+  --sidebar-primary-foreground: #fff9f0;
+  --sidebar-accent: #e9b64b;
+  --sidebar-accent-foreground: #17140f;
+  --sidebar-border: #17140f;
+  --sidebar-ring: #1d4ed8;
 }
 
 /* ==========================================================================
-   THE LAB NOTEBOOK — under the desk lamp (dark)
-   Same notebook at night: ink-blue paper, warm lamp light, foil that glints
+   FIELD NOTES — under the desk lamp (dark)
+   Ink-black paper · cream ink rules · gold carries the accent
    ========================================================================== */
 .dark {
   color-scheme: dark;
-  --background: #000000;
-  --foreground: #f5f5f7;
-  --card: rgba(28, 28, 30, 0.85);
-  --card-foreground: #f5f5f7;
-  --popover: rgba(28, 28, 30, 0.95);
-  --popover-foreground: #f5f5f7;
-  --primary: #2997ff;
-  --primary-foreground: #ffffff;
-  --cloth: #1c1c1e;
-  --cloth-foreground: #f5f5f7;
-  --secondary: #2c2c2e;
-  --secondary-foreground: #f5f5f7;
-  --muted: #2c2c2e;
-  --muted-foreground: #a1a1a6;
-  --accent: rgba(41, 151, 255, 0.15);
-  --accent-foreground: #2997ff;
-  --destructive: #ff453a;
-  --border: rgba(255, 255, 255, 0.12);
-  --input: rgba(255, 255, 255, 0.08);
-  --ring: #2997ff;
-  --chart-1: #2997ff;
-  --chart-2: #30d158;
-  --chart-3: #ff9f0a;
-  --chart-4: #bf5af2;
-  --chart-5: #5e5ce6;
-  --foil: #1c1c1e;
-  --tape: rgba(255, 255, 255, 0.05);
-  --graphite: #86868b;
-  --hand: #f5f5f7;
-  --olive: #30d158;
-  --sidebar: #1c1c1e;
-  --sidebar-foreground: #f5f5f7;
-  --sidebar-primary: #2997ff;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: rgba(41, 151, 255, 0.15);
-  --sidebar-accent-foreground: #2997ff;
-  --sidebar-border: rgba(255, 255, 255, 0.12);
-  --sidebar-ring: #2997ff;
+  --background: #100e0b;
+  --foreground: #f4efe2;
+  --card: #1a1712;
+  --card-foreground: #f4efe2;
+  --popover: #1a1712;
+  --popover-foreground: #f4efe2;
+  --primary: #f0b43c;
+  --primary-foreground: #17140f;
+  --cloth: #17140f;
+  --cloth-foreground: #f4efe2;
+  --secondary: #26221b;
+  --secondary-foreground: #f4efe2;
+  --muted: #221e18;
+  --muted-foreground: #b9ae99;
+  --accent: #e9b64b;
+  --accent-foreground: #17140f;
+  --destructive: #ff6b5e;
+  --destructive-foreground: #17140f;
+  --border: #f4efe2;
+  --input: #f4efe2;
+  --ring: #7dd3fc;
+  --chart-1: #f0b43c;
+  --chart-2: #7fd88f;
+  --chart-3: #ffb86b;
+  --chart-4: #c9a7ff;
+  --chart-5: #7cc4ff;
+  --foil: #f0b43c;
+  --tape: rgba(233, 182, 75, 0.36);
+  --graphite: #8a806d;
+  --hand: #e8c98a;
+  --olive: #7ab864;
+  --photo-matte: #efe9da;
+  --radius: 0.5rem;
+  --sidebar: #1a1712;
+  --sidebar-foreground: #f4efe2;
+  --sidebar-primary: #f0b43c;
+  --sidebar-primary-foreground: #17140f;
+  --sidebar-accent: #26221b;
+  --sidebar-accent-foreground: #f4efe2;
+  --sidebar-border: #f4efe2;
+  --sidebar-ring: #7dd3fc;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: 6.5rem;
     overflow-x: hidden;
   }
   body {
@@ -164,49 +170,185 @@
     max-width: 100vw;
     font-family: var(--font-sans);
     text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
   }
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
     font-family: var(--font-display);
     text-wrap: balance;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
+    font-weight: 800;
   }
-  /* Browser surfaces themed from the palette */
   ::selection {
-    background-color: color-mix(in oklch, var(--primary) 22%, transparent);
-    color: var(--foreground);
+    background: var(--accent);
+    color: var(--accent-foreground);
   }
   :focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-    border-radius: 2px;
+    outline: 2px dashed var(--ring);
+    outline-offset: 3px;
+    border-radius: 3px;
   }
   input,
   textarea {
     caret-color: var(--primary);
   }
   ::placeholder {
-    color: color-mix(in oklch, var(--muted-foreground) 72%, transparent);
+    color: color-mix(in oklch, var(--muted-foreground) 78%, transparent);
   }
 }
 
 @media (pointer: coarse) {
-  a, button, input, select, textarea {
+  a,
+  button,
+  input,
+  select,
+  textarea {
     touch-action: manipulation;
   }
 }
 
 /* ==========================================================================
-   MATERIALS — quadrille paper, tape, photo prints, foil, hairlines
+   MATERIALS — hard borders, offset shadows, paper grid, tape, photo prints
    ========================================================================== */
 @layer utilities {
-  /* Quadrille grid: hairline rules, the notebook's own structure */
+  .nb-border {
+    border: 2px solid var(--foreground);
+  }
+  .nb-shadow-sm {
+    box-shadow: 2px 2px 0 0 var(--foreground);
+  }
+  .nb-shadow {
+    box-shadow: 4px 4px 0 0 var(--foreground);
+  }
+  .nb-shadow-lg {
+    box-shadow: 6px 6px 0 0 var(--foreground);
+  }
+  .nb-card {
+    background: var(--card);
+    color: var(--card-foreground);
+    border: 2px solid var(--foreground);
+    border-radius: var(--radius);
+    box-shadow: 4px 4px 0 0 var(--foreground);
+  }
+  .nb-card-lg {
+    background: var(--card);
+    color: var(--card-foreground);
+    border: 2px solid var(--foreground);
+    border-radius: calc(var(--radius) * 1.25);
+    box-shadow: 6px 6px 0 0 var(--foreground);
+  }
+
+  /* Chunky button: hard border + offset shadow; pressed state drops into it */
+  .nb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.55rem 1rem;
+    border: 2px solid var(--foreground);
+    border-radius: calc(var(--radius) * 0.8);
+    background: var(--card);
+    color: var(--card-foreground);
+    font-weight: 700;
+    line-height: 1.15;
+    box-shadow: 3px 3px 0 0 var(--foreground);
+    transition:
+      transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 0.16s ease,
+      color 0.16s ease;
+  }
+  .nb-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 0 var(--foreground);
+  }
+  .nb-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 0 var(--foreground);
+  }
+  .nb-btn:disabled,
+  .nb-btn[aria-disabled='true'] {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .nb-btn-primary {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .nb-btn-accent {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  .nb-btn-ink {
+    background: var(--foreground);
+    color: var(--background);
+  }
+  .nb-btn-sm {
+    min-height: 36px;
+    padding: 0.3rem 0.65rem;
+    font-size: 0.8rem;
+    box-shadow: 2px 2px 0 0 var(--foreground);
+  }
+  .nb-btn-sm:hover {
+    box-shadow: 4px 4px 0 0 var(--foreground);
+  }
+
+  .nb-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    width: fit-content;
+    border: 1.5px solid var(--foreground);
+    border-radius: 999px;
+    padding: 0.14rem 0.55rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.3;
+    background: var(--card);
+    color: var(--card-foreground);
+  }
+  .nb-chip-accent {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  .nb-chip-primary {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .nb-chip-muted {
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+  .nb-chip-live {
+    background: var(--olive);
+    color: #fff9f0;
+    border-color: var(--foreground);
+  }
+  .dark .nb-chip-live {
+    color: #17140f;
+  }
+  .nb-chip-progress {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  /* Pressed / selected state also shows a mark, not only a colour shift */
+  .nb-pressed {
+    background: var(--foreground);
+    color: var(--background);
+    box-shadow: 0 0 0 0 var(--foreground);
+    transform: translate(2px, 2px);
+  }
+
+  /* Quadrille grid: the notebook's own structure */
   .quadrille {
     background-image:
-      linear-gradient(to right, color-mix(in oklch, var(--graphite) 11%, transparent) 1px, transparent 1px),
-      linear-gradient(to bottom, color-mix(in oklch, var(--graphite) 11%, transparent) 1px, transparent 1px);
-    background-size: 1.5rem 1.5rem;
+      linear-gradient(to right, color-mix(in oklch, var(--graphite) 22%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklch, var(--graphite) 22%, transparent) 1px, transparent 1px);
+    background-size: 1.75rem 1.75rem;
     background-position: center top;
   }
 
@@ -214,15 +356,14 @@
   .ruled {
     background-image: linear-gradient(
       to bottom,
-      transparent 1.4375rem,
-      color-mix(in oklch, var(--graphite) 13%, transparent) 1.4375rem,
-      color-mix(in oklch, var(--graphite) 13%, transparent) calc(1.4375rem + 1px),
-      transparent calc(1.4375rem + 1px)
+      transparent 1.6875rem,
+      color-mix(in oklch, var(--graphite) 18%, transparent) 1.6875rem,
+      color-mix(in oklch, var(--graphite) 18%, transparent) calc(1.6875rem + 1px),
+      transparent calc(1.6875rem + 1px)
     );
-    background-size: 100% 1.5rem;
+    background-size: 100% 1.75rem;
   }
 
-  /* The notebook's margin rule — a maroon line down the left of a page */
   .page-margin {
     position: relative;
   }
@@ -232,8 +373,8 @@
     top: 0;
     bottom: 0;
     left: 0;
-    width: 1px;
-    background: color-mix(in oklch, var(--primary) 55%, transparent);
+    width: 2px;
+    background: var(--primary);
   }
 
   /* Masking tape strip */
@@ -242,109 +383,97 @@
       repeating-linear-gradient(
         90deg,
         color-mix(in oklch, var(--tape) 92%, transparent) 0 6px,
-        color-mix(in oklch, var(--tape) 78%, transparent) 6px 12px
+        color-mix(in oklch, var(--tape) 72%, transparent) 6px 12px
       ),
       var(--tape);
-    box-shadow: 0 1px 2px color-mix(in oklch, var(--graphite) 22%, transparent);
-    opacity: 0.92;
+    border: 1px solid color-mix(in oklch, var(--foreground) 25%, transparent);
+    box-shadow: 1px 1px 0 color-mix(in oklch, var(--foreground) 35%, transparent);
+    opacity: 0.95;
   }
 
-  /* Photo print: white border + soft offset shadow */
+  /* Photo print: paper matte + heavy ink border + hard shadow */
   .photo-print {
-    background: var(--card);
-    box-shadow:
-      0 1px 1px color-mix(in oklch, var(--graphite) 16%, transparent),
-      0 10px 24px -12px color-mix(in oklch, var(--graphite) 32%, transparent);
+    background: var(--photo-matte);
+    color: #17140f;
+    border: 2px solid var(--foreground);
+    box-shadow: 5px 5px 0 0 var(--foreground);
   }
 
-  /* Single hairline weight for every rule on the page (one line, one weight) */
-  .hairline {
-    border-width: 1px;
-    border-color: var(--border);
-  }
-
-  /* Gold foil stamping — solid, never gradient text */
+  /* Gold foil stamping */
   .foil-stamp {
     color: var(--foil);
-    text-shadow: 0 1px 0 color-mix(in oklch, var(--primary) 45%, transparent);
+    text-shadow: 2px 2px 0 color-mix(in oklch, #000000 55%, transparent);
   }
 
-  /* Tabular measurement figures — chalk-mark readings */
+  .hairline {
+    border-width: 2px;
+    border-color: var(--foreground);
+  }
+
+  /* Tabular measurement figures */
   .measure {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     font-feature-settings: 'tnum' 1;
   }
 
-  /* Margin annotation voice — the hand pressed a little harder, so thin
-     script strokes keep their mass on paper */
+  /* Margin annotation voice */
   .marginalia {
     font-family: var(--font-note);
     color: var(--hand);
     font-weight: 600;
-    letter-spacing: 0.005em;
+    letter-spacing: 0.01em;
   }
 
-  /* …and in the binding's own ink where the hand writes on cloth */
   .on-cloth {
-    color: color-mix(in oklch, var(--cloth-foreground) 92%, transparent);
+    color: color-mix(in oklch, var(--cloth-foreground) 88%, transparent);
   }
 
-  /* Small tabular metadata: one step up from data so 12–13px figures
-     (ledger dates, counts, periods) stay readable */
+  /* Small tabular metadata */
   .meta {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     font-feature-settings: 'tnum' 1;
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     font-weight: 500;
     letter-spacing: 0.01em;
-    color: color-mix(in oklch, var(--muted-foreground) 72%, var(--foreground));
+    color: var(--muted-foreground);
   }
 
-  /* Depth: offset + soft blur, always */
   .shadow-page {
-    box-shadow:
-      0 1px 1px color-mix(in oklch, var(--graphite) 12%, transparent),
-      0 14px 32px -18px color-mix(in oklch, var(--graphite) 38%, transparent);
+    box-shadow: 4px 4px 0 0 var(--foreground);
   }
   .shadow-lift {
-    box-shadow:
-      0 1px 1px color-mix(in oklch, var(--graphite) 14%, transparent),
-      0 22px 44px -20px color-mix(in oklch, var(--graphite) 42%, transparent);
+    box-shadow: 6px 6px 0 0 var(--foreground);
   }
 
-  /* Pencil underline drawn on hover / state */
   .pencil-underline {
     background-image: linear-gradient(currentColor, currentColor);
     background-repeat: no-repeat;
     background-position: 0 100%;
-    background-size: 0 1px;
-    transition: background-size 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    background-size: 0 2px;
+    transition: background-size 0.28s cubic-bezier(0.16, 1, 0.3, 1);
     padding-bottom: 1px;
   }
   .pencil-underline:hover,
   .group:hover .pencil-underline,
   .pencil-underline[data-active='true'] {
-    background-size: 100% 1px;
+    background-size: 100% 2px;
   }
 
-  /* Notebook divider tab */
   .index-tab {
     position: relative;
   }
   .index-tab[data-active='true']::after {
     content: '';
     position: absolute;
-    left: 0.5rem;
-    right: 0.5rem;
-    bottom: -1px;
-    height: 2px;
-    background: var(--foil);
+    left: 0.35rem;
+    right: 0.35rem;
+    bottom: -2px;
+    height: 3px;
+    background: var(--accent);
   }
 
-  /* Horizontal strips that scroll on small screens: the edges fade instead
-     of cutting a row mid-word, so it reads as "there is more this way" */
   .scroll-strip {
     overflow-x: auto;
     overscroll-behavior-x: contain;
@@ -359,15 +488,15 @@
       -webkit-mask-image: linear-gradient(
         to right,
         transparent 0,
-        #000 20px,
-        #000 calc(100% - 20px),
+        #000 18px,
+        #000 calc(100% - 18px),
         transparent 100%
       );
       mask-image: linear-gradient(
         to right,
         transparent 0,
-        #000 20px,
-        #000 calc(100% - 20px),
+        #000 18px,
+        #000 calc(100% - 18px),
         transparent 100%
       );
       scrollbar-width: none;
@@ -377,22 +506,21 @@
     }
   }
 
-  /* Thumbnail stock: a theme-aware mount so any screenshot keeps an edge on
-     daylight paper and stops glaring under the lamp */
+  /* Thumbnail mount: keeps any screenshot on an even matte */
   .thumb-mat {
     position: relative;
     isolation: isolate;
     overflow: hidden;
     border-radius: 2px;
     background: var(--secondary);
-    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--graphite) 18%, transparent);
+    border: 1.5px solid var(--foreground);
   }
   .thumb-mat::after {
     content: '';
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: color-mix(in oklch, var(--olive) 8%, transparent);
+    background: color-mix(in oklch, var(--accent) 6%, transparent);
     mix-blend-mode: multiply;
   }
   .dark .thumb-mat::after {
@@ -400,12 +528,22 @@
     mix-blend-mode: multiply;
   }
   .dark .thumb-mat img {
-    filter: brightness(0.93) saturate(0.98);
+    filter: brightness(0.94) saturate(0.98);
+  }
+
+  .ruled-dense {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(100% - 1px),
+      color-mix(in oklch, var(--graphite) 22%, transparent) calc(100% - 1px),
+      color-mix(in oklch, var(--graphite) 22%, transparent) 100%
+    );
   }
 }
 
 /* ==========================================================================
-   MOTION — one grammar: paper settling into place
+   MOTION — one grammar: notes settling onto the desk
    ========================================================================== */
 @keyframes settle {
   from {
@@ -441,48 +579,34 @@
   }
 }
 
-@keyframes lamp-breathe {
-  0%, 100% {
-    opacity: 0.5;
-  }
-  50% {
-    opacity: 0.72;
-  }
-}
-
 .animate-settle {
-  animation: settle 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: settle 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-settle-soft {
-  animation: settle-soft 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: settle-soft 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-tape-flex {
   animation: tape-flex 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.dark .lamp-glow {
-  animation: lamp-breathe 9s ease-in-out infinite;
-}
-
 /* Scrollbar — the notebook's page edge */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
 }
 ::-webkit-scrollbar-track {
-  background: color-mix(in oklch, var(--graphite) 8%, transparent);
+  background: var(--background);
 }
 ::-webkit-scrollbar-thumb {
-  background: color-mix(in oklch, var(--graphite) 30%, transparent);
-  border: 3px solid transparent;
-  background-clip: content-box;
+  background: var(--foreground);
+  border: 3px solid var(--background);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in oklch, var(--primary) 55%, transparent);
-  background-clip: content-box;
+  background: var(--primary);
+  border-color: var(--background);
 }
 
 /* Reduced motion: everything lands already-settled */
@@ -494,10 +618,6 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
-  }
-  .lamp-glow {
-    animation: none !important;
-    opacity: 0.6 !important;
   }
 }
 
@@ -687,351 +807,6 @@
   pointer-events: auto;
 }
 
-
-/* --------------------------------------------------------------------------
-   CYBERPUNK V1 RETRO COMPATIBILITY UTILITIES
-   -------------------------------------------------------------------------- */
-.tech-grid {
-  background-image: 
-    linear-gradient(to right, rgba(6, 182, 212, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(6, 182, 212, 0.08) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
-
-.tech-dots {
-  background-image: radial-gradient(rgba(6, 182, 212, 0.25) 1px, transparent 1px);
-  background-size: 16px 16px;
-}
-
-.tech-border {
-  position: relative;
-}
-.tech-border::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.6), transparent);
-}
-
-.scanline-overlay {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0, 0, 0, 0.3) 50%, rgba(0, 0, 0, 0.3));
-  background-size: 100% 4px;
-  z-index: 20;
-  opacity: 0.25;
-}
-
-.cyber-sheen {
-  position: relative;
-  overflow: hidden;
-}
-.cyber-sheen::after {
-  content: '';
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: linear-gradient(60deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%);
-  transform: rotate(25deg);
-  transition: transform 0.6s ease;
-}
-.cyber-sheen:hover::after {
-  transform: rotate(25deg) translate(30%, 30%);
-}
-
-.cyber-hud-bracket {
-  position: relative;
-}
-.cyber-hud-bracket::before {
-  content: '[';
-  color: #06b6d4;
-  margin-right: 2px;
-}
-.cyber-hud-bracket::after {
-  content: ']';
-  color: #06b6d4;
-  margin-left: 2px;
-}
-
-
-/* ==========================================================================
-   APPLE HIG LIQUID GLASS & SQUIRCLE UTILITIES
-   ========================================================================== */
-.glass-material {
-  background: var(--card);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid var(--border);
-}
-
-.glass-nav {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-.dark .glass-nav {
-  background: rgba(20, 20, 22, 0.75);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.apple-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  box-shadow: 0 4px 24px -1px rgba(0, 0, 0, 0.04), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
-}
-
-.apple-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.04);
-}
-
-.dark .apple-card {
-  box-shadow: 0 4px 24px -1px rgba(0, 0, 0, 0.35);
-}
-
-.dark .apple-card:hover {
-  box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.5);
-}
-
-.apple-pill {
-  border-radius: 9999px;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
-
-
-/* ==========================================================================
-   LATEST APPLE iOS 18 / macOS SEQUOIA VIBRANCY & SQUIRCLE TOKENS
-   ========================================================================== */
-
-:root {
-  --ios-glass-bg: rgba(255, 255, 255, 0.72);
-  --ios-glass-border: rgba(0, 0, 0, 0.08);
-  --ios-glass-highlight: rgba(255, 255, 255, 0.85);
-  --ios-card-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.05), 0 2px 8px -2px rgba(0, 0, 0, 0.03);
-  --ios-card-hover: 0 16px 40px -6px rgba(0, 0, 0, 0.08), 0 4px 16px -2px rgba(0, 0, 0, 0.04);
-  --ios-tint: #0071e3;
-  --ios-secondary-tint: #34c759;
-}
-
-.dark {
-  --ios-glass-bg: rgba(26, 26, 30, 0.72);
-  --ios-glass-border: rgba(255, 255, 255, 0.12);
-  --ios-glass-highlight: rgba(255, 255, 255, 0.18);
-  --ios-card-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.45), 0 2px 8px -2px rgba(0, 0, 0, 0.25);
-  --ios-card-hover: 0 18px 48px -6px rgba(0, 0, 0, 0.65), 0 6px 20px -2px rgba(0, 0, 0, 0.35);
-  --ios-tint: #2997ff;
-  --ios-secondary-tint: #30d158;
-}
-
-/* iOS 18 Continuous Squircle Glass Surface */
-.ios-card {
-  position: relative;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 24px;
-  box-shadow: var(--ios-card-shadow);
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-}
-
-.ios-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg, var(--ios-glass-highlight), transparent 60%);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
-.ios-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--ios-card-hover);
-}
-
-/* Dynamic Island Floating Pill */
-.ios-island {
-  background: var(--ios-glass-bg);
-  backdrop-filter: blur(32px) saturate(200%);
-  -webkit-backdrop-filter: blur(32px) saturate(200%);
-  border: 1px solid var(--ios-glass-border);
-  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.1), 0 0 0 1px var(--ios-glass-highlight) inset;
-  border-radius: 9999px;
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* iOS 18 Haptic Pill Action Button */
-.ios-btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-radius: 9999px;
-  background: var(--ios-tint);
-  color: #ffffff;
-  font-weight: 600;
-  box-shadow: 0 4px 16px -2px color-mix(in srgb, var(--ios-tint) 45%, transparent);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.ios-btn-primary:hover {
-  filter: brightness(1.06);
-  transform: scale(1.02);
-  box-shadow: 0 6px 20px -2px color-mix(in srgb, var(--ios-tint) 55%, transparent);
-}
-
-.ios-btn-primary:active {
-  transform: scale(0.96);
-}
-
-/* iOS 18 Secondary Vibrancy Button */
-.ios-btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-radius: 9999px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  color: var(--foreground);
-  font-weight: 500;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.05);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.ios-btn-secondary:hover {
-  background: var(--secondary);
-  border-color: color-mix(in srgb, var(--ios-tint) 40%, var(--border));
-  transform: scale(1.02);
-}
-
-.ios-btn-secondary:active {
-  transform: scale(0.96);
-}
-
-
-/* ==========================================================================
-   SPECULATIVE APPLE iOS 26 / visionOS SPATIAL GLASS & APPLE INTELLIGENCE HALO
-   ========================================================================== */
-
-@keyframes ai-luminescence {
-  0%, 100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-}
-
-@keyframes spatial-float {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-
-:root {
-  --ios26-aurora-1: rgba(0, 113, 227, 0.45);
-  --ios26-aurora-2: rgba(175, 82, 222, 0.35);
-  --ios26-aurora-3: rgba(52, 199, 89, 0.35);
-  --ios26-halo: linear-gradient(120deg, #0071e3, #af52de, #ff2d55, #34c759, #0071e3);
-}
-
-.dark {
-  --ios26-aurora-1: rgba(41, 151, 255, 0.35);
-  --ios26-aurora-2: rgba(191, 90, 242, 0.3);
-  --ios26-aurora-3: rgba(48, 209, 88, 0.25);
-  --ios26-halo: linear-gradient(120deg, #2997ff, #bf5af2, #ff375f, #30d158, #2997ff);
-}
-
-/* Spatial Glass Layer with Refraction & Specular Bevel */
-.spatial-glass {
-  position: relative;
-  background: var(--card);
-  backdrop-filter: blur(36px) saturate(210%);
-  -webkit-backdrop-filter: blur(36px) saturate(210%);
-  border: 1px solid var(--border);
-  border-radius: 28px;
-  box-shadow: 
-    0 12px 40px -10px rgba(0, 0, 0, 0.08),
-    0 2px 10px -2px rgba(0, 0, 0, 0.04),
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.5);
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.dark .spatial-glass {
-  box-shadow: 
-    0 16px 48px -12px rgba(0, 0, 0, 0.7),
-    0 4px 16px -2px rgba(0, 0, 0, 0.4),
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.15);
-}
-
-/* Apple Intelligence Luminescent Border */
-.ai-halo {
-  position: relative;
-}
-
-.ai-halo::after {
-  content: '';
-  position: absolute;
-  inset: -1.5px;
-  border-radius: inherit;
-  background: var(--ios26-halo);
-  background-size: 300% 300%;
-  animation: ai-luminescence 8s ease infinite;
-  opacity: 0.25;
-  filter: blur(3px);
-  z-index: -1;
-  transition: opacity 0.3s ease;
-  pointer-events: none;
-}
-
-.ai-halo:hover::after {
-  opacity: 0.65;
-  filter: blur(6px);
-}
-
-/* iOS 26 Dynamic Island Capsule */
-.spatial-island {
-  position: relative;
-  background: var(--card);
-  backdrop-filter: blur(40px) saturate(220%);
-  -webkit-backdrop-filter: blur(40px) saturate(220%);
-  border: 1px solid var(--border);
-  border-radius: 9999px;
-  box-shadow: 
-    0 10px 30px -6px rgba(0, 0, 0, 0.12),
-    inset 0 1px 2px rgba(255, 255, 255, 0.45);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.dark .spatial-island {
-  box-shadow: 
-    0 12px 36px -6px rgba(0, 0, 0, 0.6),
-    inset 0 1px 1px rgba(255, 255, 255, 0.18);
-}
-
 /* Keep keyboard navigation visible above the floating header. */
 .skip-link {
   position: fixed;
@@ -1039,9 +814,14 @@
   left: 1rem;
   z-index: 100;
   transform: translateY(-200%);
-  border-radius: 12px;
+  border-radius: calc(var(--radius) * 0.8);
+  border: 2px solid var(--foreground);
   padding: 0.75rem 1rem;
-  background: var(--primary);
-  color: var(--primary-foreground);
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-weight: 700;
+  box-shadow: 3px 3px 0 0 var(--foreground);
 }
-.skip-link:focus { transform: translateY(0); }
+.skip-link:focus {
+  transform: translateY(0);
+}

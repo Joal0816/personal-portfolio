@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Next.js 16.3 (App Router) + React 19, Tailwind CSS v4, shadcn/base-ui primitives, PWA (manifest + service worker), @vercel/analytics. Contact form dispatches directly through the visitor's own mail client (mailto). Package manager is pnpm (`pnpm-lock.yaml`); a `package-lock.json` also exists. No dependency additions are wanted for the redesign.
+Next.js 16.3 (App Router) + React 19, Tailwind CSS v4, shadcn/base-ui primitives, motion 15, three.js 0.188 (dynamic import), PWA (manifest + service worker), Pulse telemetry script (`https://pulse.joalvergs.tech/p.js`). Contact form dispatches through the visitor's own mail client (mailto). Package manager is pnpm (`pnpm-lock.yaml`); `package-lock.json` also exists.
 
 ## Users
 
@@ -16,7 +16,7 @@ Primary audience (confirmed by user probe): a mixed general audience — recruit
 
 ## Product Purpose
 
-A personal portfolio and showcase for Joseph Alan B. Vergara ("Joal"), an embedded-systems and edge-AI engineer in Iligan City, Philippines. It presents his education, research collaborations, projects, certifications, skills, and contact routes in one page, plus two interactive extras: an AI companion chat and a hardware playground. Success means a visitor understands the person and the work quickly, trusts the evidence, and makes contact — or simply enjoys the visit.
+A personal portfolio and showcase for Joseph Alan B. Vergara ("Joal"), an embedded-systems and edge-AI engineer in Iligan City, Philippines. It presents his education, research collaborations, projects, certifications, skills, and contact routes in one page, plus two interactive extras: an AI companion chat and a compact interactive 3D pocket bench. Success means a visitor understands the person and the work quickly, trusts the evidence, and makes contact — or simply enjoys the visit.
 
 ## Positioning
 
@@ -29,10 +29,11 @@ Single scrolling page with anchor navigation (About, Projects, Certifications, C
 ## Capabilities and Constraints
 
 - All content is authored in `lib/portfolio-data.ts` (profile, education, experiences, certifications, leadership, skill groups, projects) and `lib/companion-data.ts` (three chat characters and their scripted replies). These files are the product truth; the UI must not invent claims, metrics, customers, or dates.
-- Features that must survive the redesign: hero, about, projects with filtering/search + project modal (specs, code snippet, architecture flow), certifications with viewer, contact form + direct email cards, footer, navbar with active-section tracking, theme toggle with genuine light **and** dark themes, PWA install prompt, AI companion (three characters: Joal, Rera, Area — restyle, never remove), hardware playground (CLI terminal, GPIO pinout, protocol analyzer, edge-AI benchmark, live sensor stream).
-- The contact API contract and routing (`POST /api/contact`) are frozen.
+- Features: hero with the compact interactive 3D Pocket bench (five board models), projects with Selected work ledger (Live / In progress status, alias deployed links) + filtering/search + project modal (specs, architecture flow; the code snippet section was removed on request), certifications with viewer, contact form + direct email cards, footer, navbar with active-section tracking, theme toggle with genuine light and dark themes (first visit follows prefers-color-scheme), PWA install prompt, and AI companion (three characters).
+- There is no server contact endpoint; the legacy `/api/contact` route was removed. Contact uses mailto dispatch with copy-message fallback.
+- The full hardware simulator dialog and `components/hardware-playground.tsx` were removed on request; the Pocket bench is the sole bench surface.
 - Purely presentational artifacts of the previous visual world (cyber HUD cursor, cyber sound effects, HUD chrome, scanline/laser effects) are being replaced and may be removed.
-- No new runtime dependencies. Résumé PDFs live at `/resume.pdf` and `/VERGARA CV 2026.pdf`.
+- New runtime dependencies are limited to `motion` and `three` (plus `@types/three`), added at the user's request for animation and the 3D bench. Résumé PDFs live at `/resume.pdf` and `/cv.pdf`.
 - Open decision for the user: nothing blocking. Two optional upgrades exist (real photos of the hardware, and wiring the contact form to Resend) and are noted under Evidence.
 
 ## Brand Commitments
@@ -45,10 +46,10 @@ Single scrolling page with anchor navigation (About, Projects, Certifications, C
 ## Evidence on Hand
 
 - `public/profile.jpg` — real graduation portrait (toga, maroon and gold sash, MSU-IIT seal, olive studio backdrop). Primary human imagery.
-- `public/projects/*` — real screenshots of every listed project (15 images).
+- `public/projects/*` — real project screenshots (26 files; two entries use a placeholder/favicon treatment).
 - `public/companion/*` — character art for Joal, Rera, Area.
-- `public/certificates/TECH|OTHERS/*` — real certificate scans and PDFs (15 entries).
-- `public/resume.pdf`, `public/VERGARA CV 2026.pdf` — résumé downloads.
+- `public/certificates/TECH|OTHERS/*` — real certificate scans and PDFs (20 certificate entries).
+- `public/resume.pdf`, `public/cv.pdf` — résumé downloads (artifacts mirrors under `artifacts/resume` and `artifacts/cv`).
 - Absences future work must not fabricate: no customer logos, no testimonials, no employer list, no published-paper citations, no photos of the actual hardware benches or the cats in real life (the companion art is stylised), and no metrics beyond the ones already written in `lib/portfolio-data.ts`.
 
 ## Product Principles

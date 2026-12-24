@@ -1,4 +1,3 @@
-import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import {
   Bricolage_Grotesque,
@@ -34,23 +33,29 @@ const splineMono = Spline_Sans_Mono({
   display: 'swap',
 })
 
+const SITE_TITLE = 'Joseph Alan B. Vergara — Embedded Systems & Edge AI Engineer'
+const SITE_DESCRIPTION =
+  'Portfolio of Joseph Alan B. Vergara, a fourth-year BS Computer Applications (Embedded Systems) student at MSU-IIT building full-stack apps, applied AI/ML, firmware, and IoT systems. Seeking a 700-hour OJT placement.'
+
+const THEME_INIT = `(function(){try{var t=localStorage.getItem('theme');var d=t==='light'||t==='dark'?t:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var e=document.documentElement;e.classList.remove('light','dark');e.classList.add(d);}catch(e){}})();`
+
 export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   metadataBase: new URL('https://joalvergs.tech'),
-  title: 'Joseph Alan B. Vergara — OJT Intern | Software, AI/ML & Embedded Systems',
-  description:
-    'Portfolio of Joseph Alan B. Vergara, a fourth-year MSU-IIT BS Computer Applications student seeking a 700-hour OJT placement in software development, applied AI/ML, or software-hardware integration.',
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: 'https://joalvergs.tech' },
   openGraph: {
-    title: 'Joseph Alan B. Vergara — OJT Intern | Software, AI/ML & Embedded Systems',
-    description: 'Fourth-year MSU-IIT student seeking OJT in software development, applied AI/ML, or software-hardware integration.',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     url: 'https://joalvergs.tech',
-    siteName: 'Joseph Vergara Portfolio',
+    siteName: 'Joseph Vergara — Field Notes',
     images: [
       {
-        url: '/profile.jpg',
-        width: 800,
-        height: 800,
-        alt: 'Joseph Alan B. Vergara — OJT Intern Candidate',
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'Joseph Alan B. Vergara — Embedded Systems & Edge AI Engineer',
       },
     ],
     locale: 'en_US',
@@ -58,9 +63,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Joseph Alan B. Vergara — OJT Intern | Software, AI/ML & Embedded Systems',
-    description: 'Fourth-year MSU-IIT student seeking OJT in software development, applied AI/ML, or software-hardware integration.',
-    images: ['/profile.jpg'],
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: ['/og-image.png'],
   },
   keywords: [
     'embedded systems',
@@ -78,19 +83,19 @@ export const metadata: Metadata = {
   authors: [{ name: 'Joseph Vergara' }],
   icons: {
     icon: [
-      { url: '/icon.svg?v=4', type: 'image/svg+xml', sizes: 'any' },
-      { url: '/icon-dark-32x32.png?v=4', type: 'image/png', sizes: '32x32', media: '(prefers-color-scheme: dark)' },
-      { url: '/icon-light-32x32.png?v=4', type: 'image/png', sizes: '32x32', media: '(prefers-color-scheme: light)' },
+      { url: '/icon.svg?v=5', type: 'image/svg+xml', sizes: 'any' },
+      { url: '/icon-dark-32x32.png?v=5', type: 'image/png', sizes: '32x32', media: '(prefers-color-scheme: dark)' },
+      { url: '/icon-light-32x32.png?v=5', type: 'image/png', sizes: '32x32', media: '(prefers-color-scheme: light)' },
     ],
-    apple: '/apple-icon.png?v=4',
+    apple: '/apple-icon.png?v=5',
   },
 }
 
 export const viewport: Viewport = {
   colorScheme: 'light dark',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#eceee5' },
-    { media: '(prefers-color-scheme: dark)', color: '#141a21' },
+    { media: '(prefers-color-scheme: light)', color: '#f4efe2' },
+    { media: '(prefers-color-scheme: dark)', color: '#100e0b' },
   ],
   viewportFit: 'cover',
   interactiveWidget: 'resizes-content',
@@ -108,16 +113,11 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="font-sans antialiased">
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         {children}
         <AiCompanion />
         <SwRegister />
-        {process.env.NODE_ENV === 'production' && <Analytics />}
-        <script
-          defer
-          src="https://pulse.joalvergs.tech/p.js"
-          data-site="root"
-        />
-
+        <script defer src="https://pulse.joalvergs.tech/p.js" data-site="root" />
       </body>
     </html>
   )

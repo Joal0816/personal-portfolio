@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <style>
     @media (prefers-color-scheme: dark) {
-      .chip { fill: #2997ff; }
-      .pins { stroke: #2997ff; }
-      .initials { stroke: #1c1c1e; }
+      .chip { fill: #f0b43c; }
+      .pins { stroke: #f0b43c; }
+      .initials { stroke: #17140f; }
     }
   </style>
-  <path class="pins" d="M24 2v6M40 2v6M24 56v6M40 56v6M2 24h6M2 40h6M56 24h6M56 40h6" fill="none" stroke="#0071e3" stroke-width="4" stroke-linecap="round"/>
-  <rect class="chip" x="6" y="6" width="52" height="52" rx="12" fill="#0071e3"/>
-  <path class="initials" d="M17 21h11v16c0 5-2 7-6 7s-7-2-7-6M35 21l7 23 8-23" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path class="pins" d="M24 2v6M40 2v6M24 56v6M40 56v6M2 24h6M2 40h6M56 24h6M56 40h6" fill="none" stroke="#8a1c2b" stroke-width="4" stroke-linecap="round"/>
+  <rect class="chip" x="6" y="6" width="52" height="52" rx="12" fill="#8a1c2b"/>
+  <path class="initials" d="M17 21h11v16c0 5-2 7-6 7s-7-2-7-6M35 21l7 23 8-23" fill="none" stroke="#fff9f0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

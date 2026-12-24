@@ -1,10 +1,9 @@
 import { test, expect } from '@playwright/test'
 
 /**
- * The theme mechanism (components/theme-toggle.tsx): clicking swaps the
- * `dark` / `light` class on <html> and stores the choice in localStorage.
- * Two toggle instances exist in the navbar (desktop bar + compact controls),
- * so we click the visible one only.
+ * components/theme-toggle.tsx: the page resolves its first-visit theme from
+ * prefers-color-scheme (or a stored choice), and clicking swaps the
+ * `dark` / `light` class on <html> and persists the choice.
  */
 test.describe('theme toggle', () => {
   test('toggles the light/dark state on <html> and renders in both states', async ({
@@ -19,19 +18,37 @@ test.describe('theme toggle', () => {
     await expect(toggle).toBeVisible()
 
     const htmlClass = () => page.evaluate(() => document.documentElement.className)
-
-    // Root layout ships in dark mode.
-    expect(await htmlClass()).toMatch(/\bdark\b/)
+    const initialClass = await htmlClass()
+    expect(initialClass.match(/\b(light|dark)\b/)?.[1]).toBeTruthy()
+    const isDark = /\bdark\b/.test(initialClass)
 
     await toggle.click()
-    await expect.poll(htmlClass).toMatch(/\blight\b/)
-    expect(await htmlClass()).not.toMatch(/\bdark\b/)
-    // Page still renders in the light state.
+    await expect.poll(htmlClass).toMatch(isDark ? /\blight\b/ : /\bdark\b/)
+    expect(await htmlClass()).not.toMatch(isDark ? /\bdark\b/ : /\blight\b/)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 
     await toggle.click()
-    await expect.poll(htmlClass).toMatch(/\bdark\b/)
-    // ...and back in the dark state.
+    await expect.poll(htmlClass).toMatch(isDark ? /\bdark\b/ : /\blight\b/)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  })
+
+  test('first visit follows prefers-color-scheme when nothing is stored', async ({
+    browser,
+  }) => {
+    const baseURL = process.env.PORTFOLIO_BASE_URL || 'http://localhost:3210'
+    for (const scheme of ['light', 'dark'] as const) {
+      const context = await browser.newContext({ colorScheme: scheme, baseURL })
+      const page = await context.newPage()
+      await page.goto('/')
+      await expect
+        .poll(() =>
+          page.evaluate(
+            (expected) => document.documentElement.classList.contains(expected),
+            scheme,
+          ),
+        )
+        .toBe(true)
+      await context.close()
+    }
   })
 })

@@ -8,9 +8,8 @@ import {
 } from '../../lib/portfolio-data'
 
 const EXPECTED_NAV_HREFS = [
-  '#about',
-  '#telemetry',
   '#projects',
+  '#about',
   '#certifications',
   '#contact',
 ] as const
@@ -53,16 +52,38 @@ test.describe('lib/portfolio-data invariants', () => {
     }
   })
 
+  test('secondary categories and extra deployed links stay valid', () => {
+    for (const project of projects) {
+      for (const extra of project.secondaryCategories ?? []) {
+        expect(projectCategories).toContain(extra)
+      }
+      for (const link of project.additionalLinks ?? []) {
+        expect(link.label.trim()).not.toBe('')
+        expect(new URL(link.href).protocol).toBe('https:')
+      }
+    }
+    const slide = projects.find((project) => project.title.startsWith('S.L.I.D.E.'))
+    expect(slide?.additionalLinks?.map((link) => link.href)).toContain('https://slide.joalvergs.tech')
+  })
+
   test('certification names are unique', () => {
     const names = certifications.map((cert) => cert.name)
     expect(new Set(names).size, `duplicate names in ${JSON.stringify(names)}`).toBe(names.length)
   })
 
-  test('navLinks hrefs are exactly the five section anchors', () => {
+  test('navLinks hrefs are exactly the four section anchors', () => {
     expect(navLinks.map((link) => link.href)).toEqual([...EXPECTED_NAV_HREFS])
-    expect(navLinks, 'exactly five nav links').toHaveLength(5)
+    expect(navLinks, 'exactly four nav links').toHaveLength(4)
     for (const link of navLinks) {
       expect(link.label.trim(), 'nav label').not.toBe('')
+    }
+  })
+
+  test('selected work entries declare a Live or In progress status', () => {
+    const selected = projects.filter((project) => project.featured)
+    expect(selected.length).toBeGreaterThan(0)
+    for (const project of selected) {
+      expect(['Live', 'In progress'], `status of ${project.title}`).toContain(project.status)
     }
   })
 

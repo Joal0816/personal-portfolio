@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 import { cn } from '@/lib/utils'
 
 type RevealProps = {
@@ -10,72 +10,29 @@ type RevealProps = {
   /** Small rotation the element settles out of, like paper landing on a page. */
   tilt?: number
   className?: string
-  /** Render as a different element (e.g. 'li', 'article'). Defaults to 'div'. */
-  as?: React.ElementType
 }
 
 /**
- * Paper-settle wrapper: elements arrive the way a page settles onto a desk —
- * a short lift, a slight rotation, and a shadow that deepens into place.
- * IntersectionObserver + CSS transitions only. Content is never trapped
- * hidden: a short fallback reveals anything the observer misses, and
- * reduced-motion users see everything immediately.
+ * Paper-settle wrapper driven by Motion: notes land on the desk with a
+ * short lift and a slight rotation. Reduced-motion users see content
+ * immediately with no transform.
  */
-export function Reveal({
-  children,
-  delay = 0,
-  tilt = 0,
-  className,
-  as: Tag = 'div',
-}: RevealProps) {
-  const ref = useRef<HTMLElement | null>(null)
-  const [visible, setVisible] = useState(false)
+export function Reveal({ children, delay = 0, tilt = 0, className }: RevealProps) {
+  const reduce = useReducedMotion()
 
-  useEffect(() => {
-    const node = ref.current
-    if (!node) return
-
-    // Honor users who prefer reduced motion — show immediately.
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setVisible(true)
-      return
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true)
-          observer.disconnect()
-        }
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -8% 0px' },
-    )
-
-    observer.observe(node)
-
-    // Safety net: nothing stays invisible because an observer never fired.
-    const fallback = window.setTimeout(() => setVisible(true), 2500)
-
-    return () => {
-      observer.disconnect()
-      window.clearTimeout(fallback)
-    }
-  }, [])
+  if (reduce) {
+    return <div className={className}>{children}</div>
+  }
 
   return (
-    <Tag
-      ref={ref}
-      style={{
-        transitionDelay: `${delay}ms`,
-        transform: visible ? undefined : `translateY(14px) rotate(${tilt}deg)`,
-      }}
-      className={cn(
-        'transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none',
-        visible ? 'opacity-100' : 'opacity-0',
-        className,
-      )}
+    <motion.div
+      initial={{ opacity: 0, y: 16, rotate: tilt }}
+      whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+      viewport={{ once: true, margin: '-8% 0px -8% 0px' }}
+      transition={{ duration: 0.55, delay: delay / 1000, ease: [0.16, 1, 0.3, 1] }}
+      className={cn(className)}
     >
       {children}
-    </Tag>
+    </motion.div>
   )
 }

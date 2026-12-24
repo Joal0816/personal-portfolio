@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { isAbsolute, relative, resolve, sep } from 'node:path'
-import { certifications, projects, navLinks, profile, sortProjects } from '../lib/portfolio-data.ts'
+import { certifications, projectCategories, projects, navLinks, profile, projectDisplay, projectThumb, sortProjects } from '../lib/portfolio-data.ts'
 
 const root = resolve(import.meta.dirname, '..')
 const publicRoot = resolve(root, 'public')
@@ -14,10 +14,14 @@ function asset(path) {
   assert(insidePublic && existsSync(file), `Missing public asset: ${path}`)
 }
 assert.equal(new Set(projects.map((p) => p.title)).size, projects.length, 'Duplicate project titles')
-assert.equal(projects.length, 27, 'Expected all 27 portfolio projects')
+assert.equal(projects.length, 28, 'Expected all 28 portfolio projects')
 assert.equal(new Set(certifications.map((c) => c.name)).size, certifications.length, 'Duplicate certificates')
 for (const project of projects) {
   asset(project.image)
+  if (project.image.startsWith('/projects/') && project.image !== '/placeholder.svg') {
+    asset(projectThumb(project.image))
+    asset(projectDisplay(project.image))
+  }
   if (project.favicon) asset(project.favicon)
   if (project.date) {
     assert(/^\d{4}-\d{2}-\d{2}$/.test(project.date), `Invalid date: ${project.title}`)
@@ -28,10 +32,19 @@ for (const project of projects) {
     if (value.startsWith('/')) asset(value)
     else if (value !== '#') assert.equal(new URL(value).protocol, 'https:', `Invalid link: ${value}`)
   }
+  for (const extra of project.secondaryCategories ?? []) {
+    assert(projectCategories.includes(extra), `Invalid secondary category for ${project.title}: ${extra}`)
+  }
+  for (const link of project.additionalLinks ?? []) {
+    assert(link.label.trim(), `Missing link label for ${project.title}`)
+    assert.equal(new URL(link.href).protocol, 'https:', `Invalid extra link: ${link.href}`)
+  }
 }
 for (const certificate of certifications) {
   asset(certificate.image)
   asset(certificate.preview)
+  asset(certificate.thumb)
+  asset(certificate.display)
 }
 for (const file of ['/resume.pdf', '/cv.pdf', '/profile.jpg', '/sw.js', '/manifest.webmanifest']) asset(file)
 for (const [url, filename] of [[profile.resumeUrl, 'resume.pdf'], [profile.cvUrl, 'cv.pdf']]) {

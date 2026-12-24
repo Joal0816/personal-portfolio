@@ -1,14 +1,18 @@
 {
   "name": "Joseph Vergara — Embedded Systems & Edge AI Engineer",
   "short_name": "J. Vergara",
-  "description": "Portfolio of Joseph Vergara, embedded systems & full-stack developer (microcontroller firmware, Edge AI, IoT). Based in Iligan City, Philippines.",
+  "description": "Portfolio of Joseph Alan B. Vergara — embedded systems, edge AI, and full-stack builds. Iligan City, Philippines.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "theme_color": "#141a21",
-  "background_color": "#141a21",
-  "categories": ["portfolio", "developer", "technology"],
+  "theme_color": "#100e0b",
+  "background_color": "#100e0b",
+  "categories": [
+    "portfolio",
+    "developer",
+    "technology"
+  ],
   "icons": [
     {
       "src": "/icon.svg",

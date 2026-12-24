@@ -13,7 +13,6 @@ import {
   ArrowUpRight,
   RefreshCw,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { GithubIcon, LinkedinIcon } from '@/components/brand-icons'
 import { profile } from '@/lib/portfolio-data'
 import { Reveal } from '@/components/reveal'
@@ -34,6 +33,7 @@ export function Contact() {
   const [errors, setErrors] = useState<Errors>({})
   const [submitted, setSubmitted] = useState(false)
   const [lastDispatchedUrl, setLastDispatchedUrl] = useState('')
+  const [lastMessageBody, setLastMessageBody] = useState('')
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
 
   function copyText(key: string, text: string) {
@@ -85,6 +85,7 @@ export function Contact() {
     }
 
     setLastDispatchedUrl(mailtoUrl)
+    setLastMessageBody(`Subject: ${subjectStr}\n\n${bodyStr}`)
     setSubmitted(true)
     window.location.href = mailtoUrl
   }
@@ -96,12 +97,13 @@ export function Contact() {
   }
 
   return (
-    <section id="contact" className="relative border-t border-border">
-      <div className="quadrille pointer-events-none absolute inset-0 opacity-45 [mask-image:linear-gradient(to_bottom,transparent,black_15%,black_85%,transparent)]" />
+    <section id="contact" className="relative border-t-2 border-foreground">
+      <div className="quadrille pointer-events-none absolute inset-0 opacity-35 [mask-image:linear-gradient(to_bottom,transparent,black_15%,black_85%,transparent)]" />
 
-      <div className="relative mx-auto max-w-6xl px-5 pt-14 pb-12 sm:px-8 md:pt-18 md:pb-14">
+      <div className="relative mx-auto max-w-6xl px-5 pt-12 pb-12 sm:px-8 md:pt-16 md:pb-16">
         <Reveal>
-          <h2 className="max-w-2xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+          <p className="meta">04 / CONTACT</p>
+          <h2 className="mt-1 max-w-2xl font-display text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-5xl">
             Let&apos;s build something.
           </h2>
           <p className="mt-4 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
@@ -115,7 +117,7 @@ export function Contact() {
         <div className="mt-12 grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
           {/* The reply slip */}
           <Reveal delay={60}>
-            <div className="photo-print rounded-[4px] border border-border p-5 sm:p-8">
+            <div className="photo-print rounded-[6px] p-5 sm:p-8">
               <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-border pb-4">
                 <p className="marginalia text-2xl leading-none">drop me a line</p>
                 <p className="text-xs text-muted-foreground">
@@ -155,10 +157,10 @@ export function Contact() {
                         type="button"
                         onClick={() => setTargetChannel(opt.id)}
                         className={cn(
-                          'rounded-md border p-3 text-left transition-colors',
+                          'rounded-[4px] border-2 p-3 text-left transition-all',
                           targetChannel === opt.id
-                            ? 'border-primary bg-primary/10'
-                            : 'border-border bg-card hover:border-primary/40',
+                            ? 'border-foreground bg-accent text-accent-foreground shadow-[3px_3px_0_0_var(--foreground)]'
+                            : 'border-foreground/35 bg-card hover:border-foreground',
                         )}
                       >
                         <div className="text-[11px] font-medium text-primary">{opt.note}</div>
@@ -229,7 +231,7 @@ export function Contact() {
                 {submitted && (
                   <div
                     role="status"
-                    className="space-y-3 rounded-md border border-primary/30 bg-primary/10 p-4"
+                    className="space-y-3 rounded-md border-2 border-foreground bg-secondary/70 p-4"
                   >
                     <div className="flex items-center gap-2 text-sm font-semibold text-primary">
                       <CheckCircle2 className="size-4 shrink-0" />
@@ -259,18 +261,38 @@ export function Contact() {
                         <RefreshCw className="size-3" />
                         <span>Try opening the mail app again</span>
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard.writeText(lastMessageBody)
+                          setCopiedKey('message')
+                          setTimeout(() => setCopiedKey(null), 2000)
+                        }}
+                        className="inline-flex min-h-[36px] items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs transition-colors hover:border-primary/50 hover:text-primary"
+                      >
+                        {copiedKey === 'message' ? (
+                          <>
+                            <Check className="size-3 text-primary" />
+                            <span>Message copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="size-3" />
+                            <span>Copy message</span>
+                          </>
+                        )}
+                      </button>
                     </div>
                   </div>
                 )}
 
-                <Button
+                <button
                   type="submit"
-                  size="lg"
-                  className="min-h-[48px] w-full gap-2 rounded-md bg-primary px-5 font-semibold text-primary-foreground hover:bg-primary/90"
+                  className="nb-btn nb-btn-primary min-h-[48px] w-full px-5"
                 >
-                  <Send className="size-4" />
+                  <Send className="size-4" aria-hidden="true" />
                   <span>Open my mail app and send</span>
-                </Button>
+                </button>
               </form>
             </div>
           </Reveal>
@@ -379,10 +401,7 @@ export function Contact() {
                   <MapPin className="mt-0.5 size-4 shrink-0 text-primary" />
                   <div className="min-w-0">
                     <p className="text-xs uppercase tracking-wide text-muted-foreground">Based in</p>
-                    <p className="text-sm leading-relaxed">
-                      {profile.location}
-                      <span className="block text-muted-foreground">{profile.address}</span>
-                    </p>
+                    <p className="text-sm leading-relaxed">{profile.location}</p>
                   </div>
                 </li>
 

@@ -1,6 +1,18 @@
 {
-  "checkedAt": "2026-10-16T18:52:49.560Z",
+  "checkedAt": "2026-12-24T10:21:38.443Z",
   "results": [
+    {
+      "url": "https://agapai.joalvergs.tech",
+      "status": "ok",
+      "httpStatus": 200,
+      "finalUrl": "https://agapai.joalvergs.tech/"
+    },
+    {
+      "url": "https://aruga.joalvergs.tech",
+      "status": "ok",
+      "httpStatus": 200,
+      "finalUrl": "https://aruga.joalvergs.tech/"
+    },
     {
       "url": "https://barangay-connect.joalvergs.tech",
       "status": "ok",
@@ -12,6 +24,12 @@
       "status": "ok",
       "httpStatus": 200,
       "finalUrl": "https://www.canva.com/design/DAGmcevbVig/1HmrjtkG2dE3sFcxi06FQw/view?utm_content=DAGmcevbVig&utm_campaign=designshare&utm_medium=link2&utm_source=uniquelinks&utlId=hfc9de10097"
+    },
+    {
+      "url": "https://cmu-assessment-hub.joalvergs.tech",
+      "status": "ok",
+      "httpStatus": 200,
+      "finalUrl": "https://cmu-assessment-hub.joalvergs.tech/"
     },
     {
       "url": "https://cup.joalvergs.tech",
@@ -26,22 +44,16 @@
       "finalUrl": "https://docs.google.com/document/d/1k9SudemZJafofm2p3hludQYK7nMUtvUpkMm6N-_rJvY/edit?usp=sharing"
     },
     {
-      "url": "https://drive.google.com/drive/folders/1GQxtqUJavVlL_n6gHiRzwvTUOWCLO-tB?usp=sharing",
-      "status": "ok",
-      "httpStatus": 200,
-      "finalUrl": "https://drive.google.com/drive/folders/1GQxtqUJavVlL_n6gHiRzwvTUOWCLO-tB?usp=sharing"
-    },
-    {
       "url": "https://drive.google.com/drive/folders/1OVPIXr5QFTa3_Uin5QVysLJvsKLshUdQ?usp=sharing",
       "status": "ok",
       "httpStatus": 200,
       "finalUrl": "https://drive.google.com/drive/folders/1OVPIXr5QFTa3_Uin5QVysLJvsKLshUdQ?usp=sharing"
     },
     {
-      "url": "https://github.com/aruga-systems/ARUGA-fall-detection-and-inactivity-monitoring-system",
+      "url": "https://educctv.joalvergs.tech",
       "status": "ok",
       "httpStatus": 200,
-      "finalUrl": "https://github.com/aruga-systems/ARUGA-fall-detection-and-inactivity-monitoring-system"
+      "finalUrl": "https://educctv.joalvergs.tech/"
     },
     {
       "url": "https://github.com/Joal0816",
@@ -80,10 +92,34 @@
       "finalUrl": "https://github.com/Joal0816/CODESYS-Industrial-Oven-HMI"
     },
     {
+      "url": "https://github.com/Joal0816/labsentinel-bca182-project2",
+      "status": "ok",
+      "httpStatus": 200,
+      "finalUrl": "https://github.com/Joal0816/labsentinel-bca182-project2"
+    },
+    {
       "url": "https://github.com/Joal0816/Mp-Detect",
       "status": "ok",
       "httpStatus": 200,
       "finalUrl": "https://github.com/Joal0816/Mp-Detect"
+    },
+    {
+      "url": "https://github.com/Joal0816/parcelsense-ai",
+      "status": "ok",
+      "httpStatus": 200,
+      "finalUrl": "https://github.com/Joal0816/BCA182-Lab4-Design-and-Development-of-an-Edge-AI-Consumer-Product"
+    },
+    {
+      "url": "https://github.com/Joal0816/Project-1-smart-baby-monitoring-system",
+      "status": "ok",
+      "httpStatus": 200,
+      "finalUrl": "https://github.com/Joal0816/Project-1-smart-baby-monitoring-system"
+    },
+    {
+      "url": "https://github.com/Joal0816/pulse",
+      "status": "ok",
+      "httpStatus": 200,
+      "finalUrl": "https://github.com/Joal0816/pulse"
     },
     {
       "url": "https://github.com/Joal0816/Snake-OS-RT-Thread-HMI",
@@ -92,28 +128,58 @@
       "finalUrl": "https://github.com/Joal0816/Snake-OS-RT-Thread-HMI"
     },
     {
-      "url": "https://github.com/MIOW-CODES/lms",
+      "url": "https://github.com/oddjobs-org/oddjobs",
       "status": "ok",
       "httpStatus": 200,
-      "finalUrl": "https://github.com/MIOW-CODES/lms"
+      "finalUrl": "https://github.com/oddjobs-org/oddjobs"
+    },
+    {
+      "url": "https://github.com/SLIDE-full-soure-codes/SLIDE-dashboard",
+      "status": "ok",
+      "httpStatus": 200,
+      "finalUrl": "https://github.com/SLIDE-full-soure-codes/SLIDE-dashboard"
+    },
+    {
+      "url": "https://kinesis.joalvergs.tech",
+      "status": "ok",
+      "httpStatus": 200,
+      "finalUrl": "https://kinesis.joalvergs.tech/"
+    },
+    {
+      "url": "https://labsentinel.vercel.app",
+      "status": "ok",
+      "httpStatus": 200,
+      "finalUrl": "https://labsentinel.vercel.app/"
     },
     {
       "url": "https://mail.google.com/mail/?view=cm&fs=1&to=hpesojnalab.aragrev@gmail.com",
       "status": "ok",
       "httpStatus": 200,
-      "finalUrl": "https://accounts.google.com/v3/signin/identifier?continue=https://mail.google.com/mail/?view%3Dcm%26fs%3D1%26to%3Dhpesojnalab.aragrev@gmail.com&emr=1&ltmpl=default&ltmplcache=2&osid=1&passive=true&scc=1&service=mail&flowName=WebLiteSignIn&flowEntry=ServiceLogin&dsh=S1778574252:1792176769467378"
+      "finalUrl": "https://accounts.google.com/v3/signin/identifier?continue=https://mail.google.com/mail/?view%3Dcm%26fs%3D1%26to%3Dhpesojnalab.aragrev@gmail.com&emr=1&ltmpl=default&ltmplcache=2&osid=1&passive=true&scc=1&service=mail&flowName=WebLiteSignIn&flowEntry=ServiceLogin&dsh=S1697649283:1798107699243483"
     },
     {
       "url": "https://mail.google.com/mail/?view=cm&fs=1&to=josephalan.vergara@g.msuiit.edu.ph",
       "status": "ok",
       "httpStatus": 200,
-      "finalUrl": "https://accounts.google.com/v3/signin/identifier?continue=https://mail.google.com/mail/?view%3Dcm%26fs%3D1%26to%3Djosephalan.vergara@g.msuiit.edu.ph&emr=1&ltmpl=default&ltmplcache=2&osid=1&passive=true&scc=1&service=mail&flowName=WebLiteSignIn&flowEntry=ServiceLogin&dsh=S-1625020713:1792176767906183"
+      "finalUrl": "https://accounts.google.com/v3/signin/identifier?continue=https://mail.google.com/mail/?view%3Dcm%26fs%3D1%26to%3Djosephalan.vergara@g.msuiit.edu.ph&emr=1&ltmpl=default&ltmplcache=2&osid=1&passive=true&scc=1&service=mail&flowName=WebLiteSignIn&flowEntry=ServiceLogin&dsh=S-888588941:1798107699194082"
     },
     {
-      "url": "https://miow-lms.ter-ids.online/auth",
+      "url": "https://miow-lms.ter-ids.online",
       "status": "ok",
       "httpStatus": 200,
       "finalUrl": "https://miow-lms.ter-ids.online/auth"
+    },
+    {
+      "url": "https://monitor.joalvergs.tech",
+      "status": "ok",
+      "httpStatus": 200,
+      "finalUrl": "https://monitor.joalvergs.tech/"
+    },
+    {
+      "url": "https://oddjobs.joalvergs.tech",
+      "status": "ok",
+      "httpStatus": 200,
+      "finalUrl": "https://oddjobs.joalvergs.tech/"
     },
     {
       "url": "https://oink.joalvergs.tech",
@@ -122,16 +188,58 @@
       "finalUrl": "https://oink.joalvergs.tech/"
     },
     {
+      "url": "https://parcelsense.joalvergs.tech/",
+      "status": "ok",
+      "httpStatus": 200,
+      "finalUrl": "https://parcelsense.joalvergs.tech/"
+    },
+    {
+      "url": "https://pulse.joalvergs.tech",
+      "status": "ok",
+      "httpStatus": 200,
+      "finalUrl": "https://pulse.joalvergs.tech/"
+    },
+    {
       "url": "https://sites.google.com/g.msuiit.edu.ph/hassanvergarafinalproject?usp=sharing",
       "status": "ok",
       "httpStatus": 200,
       "finalUrl": "https://sites.google.com/g.msuiit.edu.ph/hassanvergarafinalproject?usp=sharing"
     },
     {
+      "url": "https://slide.akios.site",
+      "status": "ok",
+      "httpStatus": 200,
+      "finalUrl": "https://slide.akios.site/"
+    },
+    {
+      "url": "https://slide.joalvergs.tech",
+      "status": "ok",
+      "httpStatus": 200,
+      "finalUrl": "https://slide.joalvergs.tech/"
+    },
+    {
       "url": "https://studio.edgeimpulse.com/studio/848525",
       "status": "ok",
       "httpStatus": 200,
       "finalUrl": "https://studio.edgeimpulse.com/public/848525/live"
+    },
+    {
+      "url": "https://terraimpact.joalvergs.tech",
+      "status": "ok",
+      "httpStatus": 200,
+      "finalUrl": "https://terraimpact.joalvergs.tech/"
+    },
+    {
+      "url": "https://unichat.social",
+      "status": "ok",
+      "httpStatus": 200,
+      "finalUrl": "https://unichat.social/"
+    },
+    {
+      "url": "https://vault.joalvergs.tech",
+      "status": "ok",
+      "httpStatus": 200,
+      "finalUrl": "https://vault.joalvergs.tech/"
     },
     {
       "url": "https://www.hackster.io/554910/real-time-multisensor-room-monitoring-system-with-freertos-450a00",

@@ -1,15 +1,14 @@
 import { test, expect } from '@playwright/test'
 
 const NAV = [
-  { label: 'About', href: '#about', sectionId: 'about' },
-  { label: 'The bench', href: '#telemetry', sectionId: 'telemetry' },
   { label: 'Projects', href: '#projects', sectionId: 'projects' },
+  { label: 'About', href: '#about', sectionId: 'about' },
   { label: 'Certifications', href: '#certifications', sectionId: 'certifications' },
   { label: 'Contact', href: '#contact', sectionId: 'contact' },
 ] as const
 
 test.describe('navigation integrity', () => {
-  test('the five nav links carry the expected hrefs', async ({ page }) => {
+  test('the four nav links carry the expected hrefs', async ({ page }) => {
     await page.goto('/')
     const menu = page.getByRole('button', { name: 'Open menu' })
     if (await menu.isVisible()) await menu.click()
@@ -45,7 +44,7 @@ test('mobile menu supports Escape and restores focus', async ({ page }) => {
   await page.goto('/')
   const toggle = page.getByRole('button', { name: 'Open menu' })
   await toggle.click()
-  await expect(page.locator('#mobile-navigation').getByRole('link', { name: /About/ })).toBeFocused()
+  await expect(page.locator('#mobile-navigation').getByRole('link', { name: /Projects/ })).toBeFocused()
   await page.keyboard.press('Shift+Tab')
   await expect(page.getByRole('button', { name: 'Close menu' })).toBeFocused()
   await page.keyboard.press('Tab')

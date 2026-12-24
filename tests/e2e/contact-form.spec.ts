@@ -2,25 +2,16 @@ import { test, expect } from '@playwright/test'
 
 /**
  * components/contact.tsx — the form validates client-side and dispatches by
- * building a mailto: URL (window.location.href = mailto:...).
+ * building a mailto: URL (window.location.href = mailto:...). There is no
+ * server contact endpoint; delivery happens through the visitor's mail app.
  *
- * Safety rules for this suite:
- *  - the legacy POST /api/contact endpoint is stubbed via page.route() so no
- *    request can ever reach a real mail pipeline;
+ * Safety rule for this suite:
  *  - a best-effort init guard cancels mailto: navigations (Navigation API),
  *    and headless Chromium never launches external protocol handlers.
  * No real email is sent from these tests.
  */
 test.describe('contact form', () => {
   test.beforeEach(async ({ page }) => {
-    await page.route('**/api/contact', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ ok: true, stubbed: true }),
-      })
-    })
-
     await page.addInitScript(() => {
       // Best-effort: cancel any navigation attempt to the mailto: scheme so
       // no external mail client can ever be launched during a test run.

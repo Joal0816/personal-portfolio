@@ -16,7 +16,6 @@ export const profile = {
   institution: 'Mindanao State University – Iligan Institute of Technology',
   department: 'College of Computer Studies • Dept. of Computer Applications',
   location: 'Iligan City, Philippines',
-  address: 'Phase II-Doña Maria Subd, Tubod, Lanao Del Norte',
   email: 'josephalan.vergara@g.msuiit.edu.ph',
   personalEmail: 'hpesojnalab.aragrev@gmail.com',
   emails: {
@@ -25,8 +24,8 @@ export const profile = {
   },
   phone: '+63 947-589-2995',
   website: 'https://joalvergs.tech',
-  resumeUrl: '/resume.pdf?v=4293b059027b',
-  cvUrl: '/cv.pdf?v=ae80635d4189',
+  resumeUrl: '/resume.pdf?v=b875b7f27d2e',
+  cvUrl: '/cv.pdf?v=6c60592053db',
   status: 'Seeking a 700-hour OJT placement · 40 hours per week',
   tagline: 'I build full-stack web and mobile apps, applied AI/ML workflows, firmware, and systems that connect software with hardware.',
   intro:
@@ -273,7 +272,16 @@ const certificateEntries = [
   },
 ]
 
-export const certifications = [...certificateEntries].sort((a, b) => b.sortDate.localeCompare(a.sortDate))
+export const certifications = [...certificateEntries]
+  .sort((a, b) => b.sortDate.localeCompare(a.sortDate))
+  .map((cert, index) => {
+    const number = String(index + 1).padStart(2, '0')
+    return {
+      ...cert,
+      thumb: `/certificates/thumbs/${number}.jpg`,
+      display: `/certificates/display/${number}.jpg`,
+    }
+  })
 
 export const leadership = [
   {
@@ -323,6 +331,8 @@ export const skillGroups = [
   },
 ]
 
+export type ProjectStatus = 'Live' | 'In progress'
+
 export type ProjectCategory =
   | 'Artificial Intelligence / Machine Learning'
   | 'Embedded Systems / IoT'
@@ -343,10 +353,16 @@ export type Project = {
   dateSource?: string
   dateEvidence?: string
   featured?: boolean
+  /** Order inside Selected work (lower numbers come first). */
+  selectedRank?: number
   pinned?: boolean
   outcome?: string
   sourceNote?: string
   category: ProjectCategory
+  /** Current deployment state shown in the Selected work ledger. */
+  status?: ProjectStatus
+  /** Extra shelves this project belongs to (e.g. research & academic). */
+  secondaryCategories?: ProjectCategory[]
   role?: string
   description: string
   longDescription: string
@@ -358,6 +374,8 @@ export type Project = {
   demoLabel?: string
   repo: string
   repoLabel?: string
+  /** Extra live URLs for the same project (mirrors, alternate domains). */
+  additionalLinks?: Array<{ href: string; label: string }>
   badge?: string
   telemetrySpec?: {
     target: string
@@ -365,11 +383,6 @@ export type Project = {
     latency?: string
     clockSpeed?: string
     memoryFootprint?: string
-  }
-  codeSnippet?: {
-    filename: string
-    language: string
-    code: string
   }
   architectureFlow?: string[]
 }
@@ -380,6 +393,19 @@ const repositoryFirstProjectTitles = new Set([
   'BCA182 Multisensor Room Monitor',
   'Snake OS: Embedded Interactive HMI Game',
 ])
+
+/** Small optimised thumbnail for list rows; the modal keeps a 1100px display copy. */
+export function projectThumb(image: string): string {
+  if (!image.startsWith('/projects/') || image === '/placeholder.svg') return image
+  const name = image.slice('/projects/'.length).replace(/\.[^.]+$/, '')
+  return `/projects/thumbs/${name}.jpg`
+}
+
+export function projectDisplay(image: string): string {
+  if (!image.startsWith('/projects/') || image === '/placeholder.svg') return image
+  const name = image.slice('/projects/'.length).replace(/\.[^.]+$/, '')
+  return `/projects/display/${name}.jpg`
+}
 
 export function projectPrimaryLink(project: Project): { href: string; label: string } | null {
   const hasProjectRepository = project.repo && project.repo !== '#' && project.repo !== 'https://github.com/Joal0816'
@@ -398,6 +424,7 @@ export function projectPrimaryLink(project: Project): { href: string; label: str
 const projectEntries: Project[] = [
   {
     title: 'TerraImpact — NASA Space Apps 2026',
+    status: 'Live',
     date: '2026-11-14',
     dateLabel: 'Showcased',
     dateSource: '/certificates/TECH/nasa-space-apps-2026.jpg',
@@ -422,8 +449,8 @@ const projectEntries: Project[] = [
     tags: ['Next.js', 'React', 'TypeScript', 'Leaflet', 'NASA Earth Data', 'Geospatial', 'Recharts'],
     demo: 'https://terraimpact.joalvergs.tech',
     demoLabel: 'Live Dashboard',
-    repo: 'https://github.com/Joal0816/nasa-space-competition',
-    repoLabel: 'GitHub Repo',
+    sourceNote: 'The source repository is private. You can explore the live dashboard.',
+    repo: '',
     architectureFlow: [
       'NASA AppEEARS & Landsat observations',
       'Committed CSV and metadata',
@@ -434,7 +461,6 @@ const projectEntries: Project[] = [
   },
   {
     title: 'ParcelSense AI',
-    featured: true,
     pinned: true,
     category: 'Artificial Intelligence / Machine Learning',
     badge: 'Prototype · Field Desk live',
@@ -456,7 +482,6 @@ const projectEntries: Project[] = [
   },
   {
     title: 'LabSentinel — BCA182 Project 2',
-    featured: true,
     pinned: true,
     category: 'Embedded Systems / IoT',
     badge: 'Simulator verified · hardware pending',
@@ -520,9 +545,11 @@ const projectEntries: Project[] = [
   },
   {
     title: 'UNICHAT — Anonymous Campus 1-on-1 Chat',
+    status: 'Live',
     date: '2026-10-30',
     dateLabel: 'Repository history begins',
     dateEvidence: 'Earliest commit in local repository history.',
+    featured: true,
     outcome: 'Installable campus chat platform gated by university email authentication with real-time transactional matchmaking.',
     category: 'Web Development',
     role: 'Full-Stack & Systems Architect',
@@ -540,7 +567,7 @@ const projectEntries: Project[] = [
     image: '/projects/unichat.png',
     favicon: '/icons/projects/unichat.png',
     tags: ['Next.js', 'TypeScript', 'Supabase', 'PostgreSQL', 'Realtime', 'PWA', 'Tailwind CSS'],
-    demo: 'https://unichat.studentio.xyz',
+    demo: 'https://unichat.social',
     demoLabel: 'Live Platform',
     repo: '',
     telemetrySpec: {
@@ -549,28 +576,6 @@ const projectEntries: Project[] = [
       latency: '< 45ms Match Latency',
       clockSpeed: 'Serverless Realtime Node',
       memoryFootprint: 'Zero-Leak Partner State',
-    },
-    codeSnippet: {
-      filename: 'chat-sync.ts',
-      language: 'typescript',
-      code: `export function mergeChatState(current: ChatState | null, incoming: ChatState, now = Date.now()) {
-  if (!incoming.session) return incoming;
-  const retained = !incoming.messages_reset && current?.session?.id === incoming.session.id
-    ? current.session.messages : [];
-  const messages = new Map([...retained, ...incoming.session.messages]
-    .filter(msg => Date.parse(msg.created_at) > now - 86_400_000)
-    .map(msg => [msg.id, msg]));
-
-  return {
-    ...incoming,
-    session: {
-      ...incoming.session,
-      messages: [...messages.values()]
-        .sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1))
-        .slice(-500)
-    }
-  };
-}`,
     },
     architectureFlow: [
       'Institutional Domain Gating (@g.msuiit.edu.ph)',
@@ -582,11 +587,14 @@ const projectEntries: Project[] = [
   },
   {
     title: 'S.L.I.D.E. — Landslide Monitoring & Risk Indication',
+    status: 'Live',
     date: '2026-10-17',
     dateLabel: 'Repository created',
+    featured: true,
     outcome: 'Field-ready PWA dashboard tracking real-time ground tilt, soil moisture, and rainfall with offline resilience.',
     dateSource: 'https://github.com/SLIDE-full-soure-codes/SLIDE-dashboard',
     category: 'Embedded Systems / IoT',
+    secondaryCategories: ['Research & Academic'],
     role: 'Lead Frontend & Telemetry Dashboard Engineer',
     badge: 'Live Telemetry PWA',
     description:
@@ -602,8 +610,9 @@ const projectEntries: Project[] = [
     image: '/projects/slide-dashboard.png',
     favicon: '/icons/projects/slide.png',
     tags: ['PWA', 'Telemetry', 'IoT', 'Landslide Monitoring', 'JavaScript', 'Responsive Design'],
-    demo: 'https://slide.joalvergs.tech',
+    demo: 'https://slide.akios.site',
     demoLabel: 'Live Platform',
+    additionalLinks: [{ href: 'https://slide.joalvergs.tech', label: 'slide.joalvergs.tech' }],
     repo: 'https://github.com/SLIDE-full-soure-codes/SLIDE-dashboard',
     repoLabel: 'GitHub Repo',
     telemetrySpec: {
@@ -612,35 +621,6 @@ const projectEntries: Project[] = [
       latency: '< 50ms Edge Response',
       clockSpeed: 'Solar-Powered Field Node',
       memoryFootprint: 'Offline Cache Shell',
-    },
-    codeSnippet: {
-      filename: 'sw.js',
-      language: 'javascript',
-      code: `const CACHE_NAME = 'slide-shell-v1.2.1';
-const APP_SHELL = [
-  './',
-  './index.html',
-  './styles.css',
-  './app.js',
-  './manifest.webmanifest',
-  './assets/slide-logo.png',
-  './assets/icon-192.png',
-];
-
-self.addEventListener('fetch', (event) => {
-  if (new URL(event.request.url).origin !== self.location.origin) return;
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    try {
-      const response = await fetch(event.request, { cache: 'no-cache' });
-      if (response.ok) await cache.put(event.request, response.clone());
-      return response;
-    } catch {
-      const cached = await cache.match(event.request);
-      if (cached) return cached;
-    }
-  })());
-});`,
     },
     architectureFlow: [
       'Field Inclinometer & Soil Moisture Sensors',
@@ -681,18 +661,6 @@ self.addEventListener('fetch', (event) => {
       latency: '< 16ms Local Query',
       clockSpeed: 'Client-Side Offline Engine',
       memoryFootprint: 'Offline Cache Shell',
-    },
-    codeSnippet: {
-      filename: 'sw.ts',
-      language: 'typescript',
-      code: `const CACHE_NAME = 'vault-pwa-v1.4.0';
-const STATIC_ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg'];
-
-self.addEventListener('fetch', (event) => {
-  event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
-  );
-});`,
     },
     architectureFlow: [
       'Encrypted Local Storage',
@@ -735,19 +703,6 @@ self.addEventListener('fetch', (event) => {
       clockSpeed: 'Serverless Edge Node',
       memoryFootprint: 'Zero-Cookie Beacon',
     },
-    codeSnippet: {
-      filename: 'tracker.ts',
-      language: 'typescript',
-      code: `export async function recordVisitorTelemetry(req: Request) {
-  const ip = req.headers.get('x-forwarded-for') || '127.0.0.1';
-  const ua = req.headers.get('user-agent') || 'Unknown';
-  const parsed = parseUserAgent(ua);
-  
-  await sql\`INSERT INTO visitor_telemetry (ip_hash, browser, os, domain, timestamp)
-            VALUES (\${hashIp(ip)}, \${parsed.browser}, \${parsed.os}, \${req.headers.get('host')}, NOW())\`;
-  await dispatchSlackWebhook({ ip: hashIp(ip), browser: parsed.browser });
-}`,
-    },
     architectureFlow: [
       'Client Telemetry Beacon (p.js)',
       'Vercel Edge API Ingestion',
@@ -759,6 +714,7 @@ self.addEventListener('fetch', (event) => {
 
   {
     title: 'O.I.N.K. — Swine Thermal Fever Surveillance',
+    status: 'Live',
     favicon: '/icons/projects/oink.png',
     sourceNote: 'The source repository is private. You can explore the live platform.',
     date: '2026-09-27',
@@ -767,6 +723,7 @@ self.addEventListener('fetch', (event) => {
     outcome: 'Thermal readings stream from an ESP32 to an OpenCV pipeline and Flutter dashboard.',
     dateSource: 'https://github.com/Joal0816/oink',
     category: 'Embedded Systems / IoT',
+    secondaryCategories: ['Research & Academic'],
     role: 'Lead Firmware & Edge CV Developer',
     badge: 'Live Telemetry System',
     description:
@@ -792,23 +749,6 @@ self.addEventListener('fetch', (event) => {
       clockSpeed: '240 MHz Dual-Core',
       memoryFootprint: '520 KB SRAM',
     },
-    codeSnippet: {
-      filename: 'mlx90640_telemetry.c',
-      language: 'c',
-      code: `void vTaskThermalAcquire(void *pvParameters) {
-  float frame[768];
-  for(;;) {
-    if (mlx90640_get_frame_data(MLX_I2C_ADDR, frame) == ESP_OK) {
-      calibrate_radiometry(frame, &g_telemetry.max_temp);
-      if (g_telemetry.max_temp > FEVER_THRESHOLD_C) {
-        gpio_set_level(ALARM_PIN, 1);
-        send_udp_fever_packet(&g_telemetry);
-      }
-    }
-    vTaskDelay(pdMS_TO_TICKS(125)); // 8 Hz acquisition
-  }
-}`,
-    },
     architectureFlow: [
       'MLX90640 32x24 Sensor',
       'I2C 400kHz DMA Bus',
@@ -819,7 +759,9 @@ self.addEventListener('fetch', (event) => {
   },
   {
     title: 'Agap AI — Multimodal Emergency Triage Platform',
+    status: 'Live',
     sourceNote: 'The source repository is currently unavailable.',
+    featured: true,
     date: '2026-09-14',
     favicon: '/icons/projects/agapai.png',
     dateLabel: 'Showcased',
@@ -851,19 +793,6 @@ self.addEventListener('fetch', (event) => {
       clockSpeed: 'Multi-Core Edge Host',
       memoryFootprint: 'V8 Isolate / 64MB',
     },
-    codeSnippet: {
-      filename: 'emergency_nlp_triage.ts',
-      language: 'typescript',
-      code: `export async function classifySosPayload(audioBuffer: ArrayBuffer) {
-  const transcript = await whisperEdgeInference(audioBuffer);
-  const triage = await nlpEngine.extractTelemetry({
-    text: transcript,
-    entities: ['injury_severity', 'gps_coordinates', 'hazard_type'],
-  });
-  await broadcastGisPriorityQueue(triage);
-  return { status: 'DISPATCHED', priority: triage.priorityScore };
-}`,
-    },
     architectureFlow: [
       'Caller Audio Stream',
       'Whisper Edge ASR',
@@ -877,7 +806,6 @@ self.addEventListener('fetch', (event) => {
     date: '2026-09-14',
     favicon: '/icons/projects/room-monitor.svg',
     dateLabel: 'Repository created',
-    featured: true,
     outcome: 'Published on Hackster.io with technical schematics and 33 unit tests.',
     dateSource: 'https://github.com/Joal0816/BCA182-RoomMonitor',
     category: 'Embedded Systems / IoT',
@@ -905,17 +833,6 @@ self.addEventListener('fetch', (event) => {
       latency: 'Deterministic 5ms Tick',
       clockSpeed: '72 MHz ARM Cortex-M3',
       memoryFootprint: '20 KB SRAM / 64 KB Flash',
-    },
-    codeSnippet: {
-      filename: 'freertos_scheduler.c',
-      language: 'c',
-      code: `xTaskCreate(vTaskSensorRead,   "SENS", 128, NULL, 4, &xSensorHandle);
-xTaskCreate(vTaskOledDisplay,  "DISP", 256, NULL, 2, &xOledHandle);
-xTaskCreate(vTaskEncoderInput, "ENC",  128, NULL, 3, &xEncoderHandle);
-xTaskCreate(vTaskSerialLog,    "LOG",  128, NULL, 1, &xLogHandle);
-
-/* Preemptive tick scheduler started */
-vTaskStartScheduler();`,
     },
     architectureFlow: [
       'DHT22 & Light Sensors',
@@ -958,17 +875,6 @@ vTaskStartScheduler();`,
       clockSpeed: '168 MHz Cortex-M4',
       memoryFootprint: '41 KB RAM / 35 KB Flash',
     },
-    codeSnippet: {
-      filename: 'player_thread_scheduler.c',
-      language: 'c',
-      code: `xTaskCreate(update_lcd_leds_thread, "LCD_LED", 512, NULL, 2, &xLcdTask);
-xTaskCreate(polling_buttons,        "BTN_POLL", 256, NULL, 3, &xBtnTask);
-xTaskCreate(adjust_volume,          "VOL_ADC",  256, NULL, 1, &xVolTask);
-
-/* 1ms recurring note ticker + 5s one-shot confirmation timeout */
-xTimerCreate("NoteTicker", pdMS_TO_TICKS(1), pdTRUE, 0, vNoteTickerCb);
-vTaskStartScheduler();`,
-    },
     architectureFlow: [
       '3-bit Push Buttons (PB1-PB3)',
       'FreeRTOS Button Poll & Debounce',
@@ -979,8 +885,10 @@ vTaskStartScheduler();`,
   },
   {
     title: 'oddJobs — Hyperlocal Student Workforce Marketplace',
+    status: 'Live',
     date: '2026-10-01',
     dateLabel: 'Repository created',
+    featured: true,
     outcome: 'Campus peer-to-peer errand marketplace connecting university students with verified gigs and micro-tasks.',
     dateSource: 'https://github.com/oddjobs-org/oddjobs',
     category: 'Web Development',
@@ -1009,21 +917,6 @@ vTaskStartScheduler();`,
       latency: '< 40ms Edge Response',
       clockSpeed: 'Serverless Node Engine',
       memoryFootprint: 'Optimized Edge Bundle',
-    },
-    codeSnippet: {
-      filename: 'task_matcher.ts',
-      language: 'typescript',
-      code: `export async function matchStudentTasks(skills: string[], campusZone: string) {
-  const tasks = await db.tasks.findMany({
-    where: {
-      zone: campusZone,
-      status: 'OPEN',
-      tags: { hasSome: skills },
-    },
-    orderBy: { createdAt: 'desc' },
-  });
-  return tasks;
-}`,
     },
     architectureFlow: [
       'Student Task Request',
@@ -1066,21 +959,6 @@ vTaskStartScheduler();`,
       clockSpeed: '168 MHz ARM Cortex-M4',
       memoryFootprint: '54 KB SRAM',
     },
-    codeSnippet: {
-      filename: 'imu_feature_extractor.ts',
-      language: 'typescript',
-      code: `export function extractTemporalFeatures(window: IMUSample[]): FeatureVector {
-  const ax = window.map(s => s.accel_x);
-  const ay = window.map(s => s.accel_y);
-  const az = window.map(s => s.accel_z);
-  return {
-    meanAccel: [mean(ax), mean(ay), mean(az)],
-    variance: [variance(ax), variance(ay), variance(az)],
-    jerk: computeMeanJerk(ax, ay, az),
-    dominantFreq: computeFFTPeak(ax),
-  };
-}`,
-    },
     architectureFlow: [
       'LSM6DSL 6-Axis IMU (50Hz)',
       'RT-Spark ISM43362 Wi-Fi Node',
@@ -1091,11 +969,14 @@ vTaskStartScheduler();`,
   },
   {
     title: 'ARUGA Fall Detection & Inactivity Monitoring',
+    status: 'Live',
     date: '2026-10-14',
+    featured: true,
     favicon: '/icons/projects/aruga.png',
     dateLabel: 'Repository history begins',
     dateEvidence: 'Earliest commit in local repository history.',
     category: 'Artificial Intelligence / Machine Learning',
+    secondaryCategories: ['Research & Academic'],
     role: 'Computer Vision & Edge AI Engineer',
     badge: 'Biomechanical Kinematics',
     description:
@@ -1120,19 +1001,6 @@ vTaskStartScheduler();`,
       clockSpeed: 'Zero-Cloud Local Host',
       memoryFootprint: '120 MB RAM',
     },
-    codeSnippet: {
-      filename: 'kinematic_fall_classifier.py',
-      language: 'python',
-      code: `def evaluate_kinematic_pose(landmarks, prev_centroid_y, dt):
-    spine_vector = landmarks[NOSE] - landmarks[MID_HIP]
-    pitch_angle = np.degrees(np.arctan2(spine_vector.y, spine_vector.x))
-    drop_velocity = (landmarks[MID_HIP].y - prev_centroid_y) / dt
-
-    if pitch_angle > 65.0 and drop_velocity > 2.8:
-        trigger_fall_alarm(pitch_angle, drop_velocity)
-        return State.CRITICAL_FALL
-    return State.STABLE_AMBULATION`,
-    },
     architectureFlow: [
       'Camera Video Feed',
       'MediaPipe 33-pt Skeleton',
@@ -1142,8 +1010,36 @@ vTaskStartScheduler();`,
     ],
   },
   {
+    title: 'EduCCTV Academy — Dual CCTV System Trainer',
+    status: 'Live',
+    featured: true,
+    selectedRank: 2,
+    category: 'Web Development',
+    role: 'Full-Stack Developer',
+    badge: 'Dual CCTV System Trainer',
+    outcome: 'Live course companion at educctv.joalvergs.tech with MyIIT Gmail magic-link course access.',
+    description:
+      'An interactive learning companion for the Dual CCTV System Trainer, with gated course access for MSU-IIT learners and instructors.',
+    longDescription:
+      'EduCCTV Academy is a live course companion for the Dual CCTV System Trainer. Visitors can browse the course without signing in, while MSU-IIT learners and instructors sign in with a one-time magic link sent to a MyIIT Gmail address. Supabase handles the sign-in link with no stored password, and the link works on any device.',
+    features: [
+      'Dedicated course hub for the Dual CCTV System Trainer.',
+      'MyIIT Gmail magic-link sign-in with no stored password; links work on any device.',
+      'Browse the course without signing in.',
+      'Secure access layer for MSU-IIT learners and instructors.',
+    ],
+    image: '/projects/educctv-academy.png',
+    tags: ['Supabase', 'Magic Link Auth', 'CCTV Training', 'Course Platform', 'Web App'],
+    demo: 'https://educctv.joalvergs.tech',
+    demoLabel: 'Open EduCCTV Academy',
+    repo: '',
+  },
+  {
     title: 'MIOW — MSU-IIT IDS Online Workspace',
+    status: 'In progress',
     favicon: '/icons/projects/miow.svg',
+    featured: true,
+    selectedRank: 1,
     category: 'Research & Academic',
     role: 'Full-Stack Developer',
     badge: 'Learning management system · in development',
@@ -1159,8 +1055,9 @@ vTaskStartScheduler();`,
     ],
     image: '/projects/miow-landing.png',
     tags: ['TanStack Start', 'Vite', 'React', 'TypeScript', 'Tailwind CSS', 'PostgreSQL', 'Supabase'],
+    demo: 'https://miow-lms.ter-ids.online',
+    demoLabel: 'Open MIOW LMS',
     repo: '',
-    demo: '',
   },
   {
     title: 'MP-Detect — Microplastic Detection & Quantification GUI',
@@ -1188,6 +1085,7 @@ vTaskStartScheduler();`,
   },
   {
     title: 'Barangay Connect Web App',
+    status: 'Live',
     date: '2025-12-10',
     favicon: '/icons/projects/barangay.svg',
     dateLabel: 'Repository created',
@@ -1220,19 +1118,6 @@ vTaskStartScheduler();`,
       latency: '< 60ms Database Query',
       clockSpeed: 'Cloudflare / Vercel Edge Host',
       memoryFootprint: 'PostgreSQL Serverless',
-    },
-    codeSnippet: {
-      filename: 'supabase_incident_rls.sql',
-      language: 'sql',
-      code: `CREATE POLICY "Residents can view community incidents"
-ON public.incidents FOR SELECT
-TO authenticated
-USING (barangay_id = (SELECT barangay_id FROM profiles WHERE id = auth.uid()));
-
-CREATE POLICY "Residents can submit verified incidents"
-ON public.incidents FOR INSERT
-TO authenticated
-WITH CHECK (auth.uid() = resident_id);`,
     },
     architectureFlow: [
       'Resident Web PWA / Mobile',
@@ -1356,25 +1241,6 @@ WITH CHECK (auth.uid() = resident_id);`,
       clockSpeed: 'Real-Time Soft PLC Engine',
       memoryFootprint: 'IEC 61131-3 Memory Map',
     },
-    codeSnippet: {
-      filename: 'oven_safety_interlock.st',
-      language: 'pascal',
-      code: `PROGRAM OvenControl
-VAR
-    rActualTemp : REAL;
-    rSetpoint   : REAL := 180.0;
-    bHeaterOn   : BOOL;
-    bOverTempAlarm : BOOL;
-END_VAR
-
-IF rActualTemp >= (rSetpoint + 15.0) THEN
-    bHeaterOn := FALSE;
-    bOverTempAlarm := TRUE;
-ELSIF rActualTemp < rSetpoint THEN
-    bHeaterOn := TRUE;
-    bOverTempAlarm := FALSE;
-END_IF;`,
-    },
     architectureFlow: [
       'PT100 Temperature Probe Input',
       'CODESYS IEC 61131-3 PLC Kernel',
@@ -1477,11 +1343,10 @@ END_IF;`,
 ]
 
 export const navLinks = [
-  { label: 'About', href: '#about', code: '01' },
-  { label: 'The bench', href: '#telemetry', code: '02' },
-  { label: 'Projects', href: '#projects', code: '03' },
-  { label: 'Certifications', href: '#certifications', code: '04' },
-  { label: 'Contact', href: '#contact', code: '05' },
+  { label: 'Projects', href: '#projects', code: '01' },
+  { label: 'About', href: '#about', code: '02' },
+  { label: 'Certifications', href: '#certifications', code: '03' },
+  { label: 'Contact', href: '#contact', code: '04' },
 ]
 
 

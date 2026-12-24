@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process'
 const root = new URL('../', import.meta.url)
 const svg = readFileSync(new URL('public/icon.svg', root), 'utf8')
 const light = svg.replace(/\s*<style>[\s\S]*?<\/style>/, '')
-const dark = light.replaceAll('#0071e3', '#2997ff').replaceAll('#ffffff', '#1c1c1e')
+const dark = light.replaceAll('#8a1c2b', '#f0b43c').replaceAll('#fff9f0', '#17140f')
 
 function render(source, size, output) {
   const scratch = mkdtempSync(join(tmpdir(), 'jv-favicon-'))
@@ -27,7 +27,7 @@ function render(source, size, output) {
 function inset(source, scale) {
   const content = source.replace(/<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')
   const offset = 32 * (1 - scale)
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect width="64" height="64" fill="#e8f2fe"/><g transform="translate(${offset} ${offset}) scale(${scale})">${content}</g></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><rect width="64" height="64" fill="#fbf7ec"/><g transform="translate(${offset} ${offset}) scale(${scale})">${content}</g></svg>`
 }
 
 // Keep the legacy URL usable, with one canonical SVG source.

@@ -35,19 +35,45 @@ test('priority projects show evidence-backed status labels and working project l
   await page.goto('/')
   const section = page.locator('#projects')
 
-  const featured = section.locator('article').filter({ hasText: 'ParcelSense AI' })
-  await expect(featured).toContainText('Prototype · Field Desk live')
-  await expect(featured.getByRole('link', { name: 'Open Field Desk', exact: true })).toHaveAttribute(
+  // Selected work: MIOW is first with an explicit In progress status and link.
+  const firstRow = section.locator('article').first()
+  await expect(firstRow).toContainText('MIOW — MSU-IIT IDS Online Workspace')
+  await expect(firstRow).toContainText('In progress')
+  await expect(firstRow.getByRole('link', { name: 'Open MIOW LMS: MIOW — MSU-IIT IDS Online Workspace' })).toHaveAttribute(
+    'href',
+    'https://miow-lms.ter-ids.online',
+  )
+
+  // S.L.I.D.E. is Live and exposes both deployed domains as links.
+  const slideRow = section.locator('article').filter({ hasText: 'S.L.I.D.E.' })
+  await expect(slideRow).toContainText('Live')
+  await expect(slideRow.locator('a[href="https://slide.akios.site"]')).toBeVisible()
+  await expect(slideRow.locator('a[href="https://slide.joalvergs.tech"]')).toBeVisible()
+  await slideRow.getByRole('button', { name: /^Open / }).click()
+  const slideDialog = page.getByRole('dialog', { name: /S\.L\.I\.D\.E\./ })
+  await expect(slideDialog.getByRole('link', { name: 'slide.joalvergs.tech' })).toHaveAttribute(
+    'href',
+    'https://slide.joalvergs.tech',
+  )
+  await page.keyboard.press('Escape')
+  await expect(slideDialog).toBeHidden()
+
+  await section.getByRole('button', { name: /Show all \d+ projects/ }).click()
+
+  const parcel = section.locator('li').filter({ hasText: 'ParcelSense AI' })
+  await expect(parcel).toContainText('Prototype · Field Desk live')
+  await expect(parcel.getByRole('link', { name: 'Open Field Desk', exact: true })).toHaveAttribute(
     'href',
     'https://parcelsense.joalvergs.tech/',
   )
+  await expect(section.locator('article')).toHaveCount(10)
 
   const entries = [
     ['LabSentinel', 'Simulator verified · hardware pending', 'https://labsentinel.vercel.app'],
     ['Monitor — Smart Baby Monitoring System', 'Educational prototype · sample mode', 'https://monitor.joalvergs.tech'],
     ['CMU Assessment Hub', 'Academic pilot · fictional data', 'https://cmu-assessment-hub.joalvergs.tech'],
     ['MP-Detect — Microplastic Detection & Quantification GUI', 'Offline desktop application', 'https://github.com/Joal0816/Mp-Detect'],
-    ['UNICHAT — Anonymous Campus 1-on-1 Chat', 'Live Campus PWA', 'https://unichat.studentio.xyz'],
+    ['UNICHAT — Anonymous Campus 1-on-1 Chat', 'Live Campus PWA', 'https://unichat.social'],
   ] as const
 
   for (const [title, badge, href] of entries) {
@@ -66,8 +92,8 @@ test('selected work opens a project with a documented result and restores focus'
   const title = 'Barangay Connect Web App'
   const featured = section.locator('article').filter({ hasText: title })
   const button = await featured.count()
-    ? featured.getByRole('button', { name: 'Read the full note' })
-    : section.locator('li').filter({ hasText: title }).getByRole('button', { name: 'Open note' })
+    ? featured.getByRole('button', { name: `Open ${title}` })
+    : section.locator('li').filter({ hasText: title }).getByRole('button', { name: `Read note: ${title}` })
   await button.click()
   const dialog = page.getByRole('dialog', { name: 'Barangay Connect Web App' })
   await expect(dialog.getByRole('heading', { name: 'Result', exact: true })).toBeVisible()

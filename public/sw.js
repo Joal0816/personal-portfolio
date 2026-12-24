@@ -1,5 +1,5 @@
 // Joseph Vergara Portfolio - Progressive Web App Service Worker
-const CACHE_NAME = 'jv-portfolio-v2';
+const CACHE_NAME = 'jv-portfolio-v3';
 
 const CORE_ASSETS = [
   '/',

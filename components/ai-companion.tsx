@@ -1,111 +1,111 @@
+
 'use client'
 
-import { useEffect, useRef, useState, useCallback } from 'react'
-import { X, SendHorizonal, Sparkles } from 'lucide-react'
-import {
-  CHARACTERS,
-  CHARACTER_ORDER,
-  getReply,
-  type CharacterId,
-} from '@/lib/companion-data'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { Brush, SendHorizonal, Sparkles, X } from 'lucide-react'
+import { CHARACTERS, CHARACTER_ORDER, getReply, type CharacterId } from '@/lib/companion-data'
 import { cn } from '@/lib/utils'
 
 interface ChatMessage {
   id: string
   sender: 'bot' | 'user'
+  character: CharacterId
   text: string
   time: string
 }
-
+interface StoredState {
+  threads: Record<CharacterId, ChatMessage[]>
+  hasGreeted: Record<CharacterId, boolean>
+}
 interface CharacterTheme {
-  accent: string
   avatarCrop: string
   typingLabel: string
   roleNote: string
   inputPlaceholder: string
 }
 
+const STORAGE_KEY = 'portfolio-companion-v2'
+const EMPTY_THREADS: Record<CharacterId, ChatMessage[]> = { joal: [], rera: [], area: [] }
+const EMPTY_GREETED: Record<CharacterId, boolean> = { joal: false, rera: false, area: false }
 const CHARACTER_THEMES: Record<CharacterId, CharacterTheme> = {
-  joal: {
-    accent: 'text-primary',
-    avatarCrop: '50% 20%',
-    typingLabel: 'Joal is thinking…',
-    roleNote: 'the engineer himself',
-    inputPlaceholder: 'Ask Joal about firmware, edge AI…',
-  },
-  rera: {
-    accent: 'text-[#885629] dark:text-amber-300',
-    avatarCrop: '32% 40%',
-    typingLabel: 'Rera is batting at the keys…',
-    roleNote: 'orange, chaos, no thoughts',
-    inputPlaceholder: 'Offer Rera treats, or say hi…',
-  },
-  area: {
-    accent: 'text-olive dark:text-olive',
-    avatarCrop: '50% 24%',
-    typingLabel: 'Area is considering it…',
-    roleNote: 'tabby, naps, judgment',
-    inputPlaceholder: 'Ask Area politely…',
-  },
+  joal: { avatarCrop: '50% 20%', typingLabel: 'Joal is thinking…', roleNote: 'the engineer himself', inputPlaceholder: 'Ask about projects, firmware, OJT…' },
+  rera: { avatarCrop: '32% 40%', typingLabel: 'Rera is batting at the keys…', roleNote: 'orange, chaos, no thoughts', inputPlaceholder: 'Offer Rera treats, or say hi…' },
+  area: { avatarCrop: '50% 24%', typingLabel: 'Area is considering it…', roleNote: 'tabby, naps, judgment', inputPlaceholder: 'Ask Area politely…' },
 }
+const SPRING = { type: 'spring' as const, stiffness: 360, damping: 30 }
 
 function getFormattedTime(): string {
-  const d = new Date()
-  const hours = d.getHours().toString().padStart(2, '0')
-  const minutes = d.getMinutes().toString().padStart(2, '0')
-  return `${hours}:${minutes}`
+  const now = new Date()
+  return `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`
+}
+
+function MessageText({ text }: { text: string }) {
+  const parts = text.split(/(https?:\/\/[^\s<]+|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,})/g)
+  return <p className="whitespace-pre-line break-words">{parts.map((part, index) => {
+    if (/^https?:\/\//i.test(part)) {
+      const trailing = part.match(/[),.!?]+$/)?.[0] ?? ''
+      const href = trailing ? part.slice(0, -trailing.length) : part
+      return <span key={index}><a className="break-all font-semibold text-primary underline underline-offset-2" href={href} target="_blank" rel="noreferrer">{href}</a>{trailing}</span>
+    }
+    if (/^[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}$/.test(part)) return <a key={index} className="break-all font-semibold text-primary underline underline-offset-2" href={`mailto:${part}`}>{part}</a>
+    return <span key={index}>{part}</span>
+  })}</p>
 }
 
 export function AiCompanion() {
+  const shouldReduceMotion = useReducedMotion()
   const [isOpen, setIsOpen] = useState(false)
   const [activeId, setActiveId] = useState<CharacterId>('joal')
-  const [threads, setThreads] = useState<Record<CharacterId, ChatMessage[]>>({
-    joal: [],
-    rera: [],
-    area: [],
-  })
-  const [hasGreeted, setHasGreeted] = useState<Record<CharacterId, boolean>>({
-    joal: false,
-    rera: false,
-    area: false,
-  })
+  const [threads, setThreads] = useState(EMPTY_THREADS)
+  const [hasGreeted, setHasGreeted] = useState(EMPTY_GREETED)
+  const [hydrated, setHydrated] = useState(false)
   const [isTyping, setIsTyping] = useState(false)
   const [avatarReaction, setAvatarReaction] = useState(false)
   const [inputValue, setInputValue] = useState('')
   const [showHint, setShowHint] = useState(false)
   const [hasPwaPrompt, setHasPwaPrompt] = useState(false)
-
-  const messagesEndRef = useRef<HTMLDivElement>(null)
+  const messagesBoxRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
-  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null)
-  const reactionTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const launcherRef = useRef<HTMLButtonElement>(null)
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const reactionTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const hintDismissedRef = useRef(false)
+  const isTypingRef = useRef(false)
+  const skipGreetingRef = useRef<CharacterId | null>(null)
 
-  // The greeting note waits until the opening spread has scrolled away
-  // entirely — at every window size — so it can never settle on the hero's
-  // reading matter, and it steps away again the moment the hero returns.
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(STORAGE_KEY)
+      if (saved) {
+        const parsed = JSON.parse(saved) as Partial<StoredState>
+        if (parsed.threads && parsed.hasGreeted) {
+          setThreads({ ...EMPTY_THREADS, ...parsed.threads })
+          setHasGreeted({ ...EMPTY_GREETED, ...parsed.hasGreeted })
+        }
+      }
+    } catch { /* Storage can be disabled or contain stale data. */ }
+    setHydrated(true)
+  }, [])
+
+  useEffect(() => {
+    if (!hydrated) return
+    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ threads, hasGreeted })) } catch { /* Private browsing may deny storage. */ }
+  }, [hydrated, threads, hasGreeted])
+
   useEffect(() => {
     const onScroll = () => {
       if (hintDismissedRef.current || isOpen) return
       const hero = document.getElementById('top')
-      if (hero) {
-        setShowHint(hero.getBoundingClientRect().bottom < 8)
-      } else {
-        setShowHint(window.scrollY > 600)
-      }
+      setShowHint(hero ? hero.getBoundingClientRect().bottom < 8 : window.scrollY > 600)
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [isOpen])
 
-  // Listen for PWA prompt banner to dynamically adjust bottom offsets and avoid collision
   useEffect(() => {
-    const checkPwa = () => {
-      const el = document.querySelector('aside[aria-label="Install Portfolio Progressive Web App"]')
-      setHasPwaPrompt(!!el)
-    }
+    const checkPwa = () => setHasPwaPrompt(!!document.querySelector('aside[aria-label="Install Portfolio Progressive Web App"]'))
     checkPwa()
     const observer = new MutationObserver(checkPwa)
     observer.observe(document.body, { childList: true, subtree: true })
@@ -114,412 +114,160 @@ export function AiCompanion() {
 
   const activeChar = CHARACTERS[activeId]
   const currentTheme = CHARACTER_THEMES[activeId]
-  const currentMessages = threads[activeId] || []
+  const currentMessages = threads[activeId] ?? []
+  const setTyping = (typing: boolean) => { isTypingRef.current = typing; setIsTyping(typing) }
 
-  // Auto-scroll to newest message — inside the thread's own scroll area only,
-  // never the page (and never on mount).
   const scrollToBottom = useCallback(() => {
-    const box = messagesEndRef.current?.parentElement
+    const box = messagesBoxRef.current
     if (box) box.scrollTop = box.scrollHeight
   }, [])
+  useEffect(() => { if (isOpen) scrollToBottom() }, [currentMessages, isTyping, isOpen, scrollToBottom])
 
-  const hasScrolledRef = useRef(false)
-  useEffect(() => {
-    if (!hasScrolledRef.current) {
-      hasScrolledRef.current = true
-      return
-    }
-    if (isOpen) scrollToBottom()
-  }, [currentMessages, isTyping, scrollToBottom, isOpen])
-
-  // Trigger initial greeting when character is first viewed in open panel
-  const triggerGreetingIfNeeded = useCallback(
-    (charId: CharacterId) => {
-      if (hasGreeted[charId]) return
-
-      setIsTyping(true)
-      if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current)
-
-      typingTimeoutRef.current = setTimeout(() => {
-        const greetingMsg: ChatMessage = {
-          id: `greet_${charId}_${Date.now()}`,
-          sender: 'bot',
-          text: CHARACTERS[charId].greeting,
-          time: getFormattedTime(),
-        }
-
-        setThreads((prev) => ({
-          ...prev,
-          [charId]: [...(prev[charId] || []), greetingMsg],
-        }))
-        setHasGreeted((prev) => ({ ...prev, [charId]: true }))
-        setIsTyping(false)
-
-        setAvatarReaction(true)
-        if (reactionTimeoutRef.current) clearTimeout(reactionTimeoutRef.current)
-        reactionTimeoutRef.current = setTimeout(() => setAvatarReaction(false), 400)
-      }, 600)
-    },
-    [hasGreeted],
-  )
-
-  // When panel opens: trigger greeting if needed & focus input
-  useEffect(() => {
-    if (isOpen) {
-      setShowHint(false)
-      triggerGreetingIfNeeded(activeId)
-      setTimeout(() => {
-        inputRef.current?.focus()
-      }, 150)
-    }
-  }, [isOpen, activeId, triggerGreetingIfNeeded])
-
-  // Handle ESC key to close
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        setIsOpen(false)
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen])
-
-  // Cleanup timers on unmount
-  useEffect(() => {
-    return () => {
-      if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current)
-      if (reactionTimeoutRef.current) clearTimeout(reactionTimeoutRef.current)
-    }
+  const reactAvatar = useCallback(() => {
+    setAvatarReaction(true)
+    if (reactionTimeoutRef.current) clearTimeout(reactionTimeoutRef.current)
+    reactionTimeoutRef.current = setTimeout(() => setAvatarReaction(false), 450)
   }, [])
 
-  const handleSwitchCharacter = (targetId: CharacterId) => {
-    if (targetId === activeId) return
-    setActiveId(targetId)
-    triggerGreetingIfNeeded(targetId)
-  }
-
-  const handleSendMessage = (textToSend?: string) => {
-    const text = (textToSend ?? inputValue).trim()
-    if (!text || isTyping) return
-
-    setInputValue('')
-
-    const userMsg: ChatMessage = {
-      id: `usr_${Date.now()}`,
-      sender: 'user',
-      text,
-      time: getFormattedTime(),
-    }
-
-    setThreads((prev) => ({
-      ...prev,
-      [activeId]: [...(prev[activeId] || []), userMsg],
-    }))
-
-    setIsTyping(true)
+  const triggerGreetingIfNeeded = useCallback((charId: CharacterId) => {
+    if (!hydrated || hasGreeted[charId] || isTypingRef.current) return
+    setTyping(true)
     if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current)
-
-    const delay = 500 + Math.floor(Math.random() * 350)
-
     typingTimeoutRef.current = setTimeout(() => {
-      const replyText = getReply(activeId, text)
-      const botMsg: ChatMessage = {
-        id: `bot_${Date.now()}`,
-        sender: 'bot',
-        text: replyText,
-        time: getFormattedTime(),
-      }
+      const greeting: ChatMessage = { id: `greet_${charId}_${Date.now()}`, sender: 'bot', character: charId, text: CHARACTERS[charId].greeting, time: getFormattedTime() }
+      setThreads((prev) => ({ ...prev, [charId]: [...prev[charId], greeting] }))
+      setHasGreeted((prev) => ({ ...prev, [charId]: true }))
+      setTyping(false)
+      reactAvatar()
+    }, 450)
+  }, [hasGreeted, hydrated, reactAvatar])
 
-      setThreads((prev) => ({
-        ...prev,
-        [activeId]: [...(prev[activeId] || []), botMsg],
-      }))
-      setIsTyping(false)
+  useEffect(() => {
+    if (!isOpen) return
+    setShowHint(false)
+    if (skipGreetingRef.current === activeId) skipGreetingRef.current = null
+    else if (!hasGreeted[activeId]) triggerGreetingIfNeeded(activeId)
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 50)
+    return () => window.clearTimeout(timer)
+  }, [isOpen, activeId, hasGreeted, triggerGreetingIfNeeded])
 
-      setAvatarReaction(true)
-      if (reactionTimeoutRef.current) clearTimeout(reactionTimeoutRef.current)
-      reactionTimeoutRef.current = setTimeout(() => setAvatarReaction(false), 400)
-    }, delay)
+  const closePanel = useCallback(() => {
+    setIsOpen(false)
+    window.requestAnimationFrame(() => launcherRef.current?.focus())
+  }, [])
+  useEffect(() => {
+    if (!isOpen) return
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); closePanel() } }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [closePanel, isOpen])
+  useEffect(() => () => {
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current)
+    if (reactionTimeoutRef.current) clearTimeout(reactionTimeoutRef.current)
+  }, [])
+
+  const handleSendMessage = (requestedText?: string) => {
+    const text = (requestedText ?? inputValue).trim()
+    if (!text || isTypingRef.current) return
+    const charId = activeId
+    setInputValue('')
+    const userMessage: ChatMessage = { id: `usr_${Date.now()}`, sender: 'user', character: charId, text, time: getFormattedTime() }
+    setThreads((previous) => ({ ...previous, [charId]: [...previous[charId], userMessage] }))
+    setTyping(true)
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current)
+    typingTimeoutRef.current = setTimeout(() => {
+      const botMessage: ChatMessage = { id: `bot_${Date.now()}`, sender: 'bot', character: charId, text: getReply(charId, text), time: getFormattedTime() }
+      setThreads((previous) => ({ ...previous, [charId]: [...previous[charId], botMessage] }))
+      setTyping(false)
+      reactAvatar()
+    }, 500 + Math.floor(Math.random() * 300))
   }
 
-  return (
-    <>
-      {/* Launcher — a photo print taped to the corner of the page */}
-      <div
-        className={cn(
-          'fixed z-50 transition-all duration-300 ease-out select-none',
-          hasPwaPrompt ? 'companion-launcher-bottom-pwa' : 'companion-launcher-bottom',
-          isOpen ? 'pointer-events-none opacity-0 scale-90' : 'pointer-events-auto opacity-100 scale-100',
-        )}
-      >
-        {/* Welcome note — compact, hugging the corner, and gone near the top */}
-        {showHint && (
-          <aside
-            role="status"
-            aria-live="polite"
-            className="animate-companion-hint-float pointer-events-auto absolute bottom-full right-0 mb-2 flex w-max max-w-[15rem] items-center gap-2 rounded-md border border-border bg-card px-3 py-2 shadow-page sm:max-w-xs"
-          >
-            <p className="marginalia min-w-0 text-base leading-tight">
-              Joal &amp; the cats are in — tap the portrait
-            </p>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                hintDismissedRef.current = true
-                setShowHint(false)
-              }}
-              aria-label="Dismiss the companion hint"
-              className="relative ml-1 inline-flex size-6 sm:size-4 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground touch-target-expand"
-            >
-              <X className="size-3" />
-            </button>
-          </aside>
-        )}
+  const clearThread = () => {
+    clearTimeout(typingTimeoutRef.current)
+    skipGreetingRef.current = hasGreeted[activeId] ? activeId : null
+    setTyping(false)
+    setThreads((previous) => ({ ...previous, [activeId]: [] }))
+    setHasGreeted((previous) => ({ ...previous, [activeId]: false }))
+  }
 
-        {/* Apple Dynamic Island / Siri style launcher */}
-        <button
-          type="button"
-          onClick={() => setIsOpen(true)}
-          aria-label="Open the chat with Joal and his cats"
-          aria-expanded={isOpen}
-          className={cn(
-            'group relative flex size-14 items-center justify-center rounded-full p-1',
-            'bg-card/90 border border-border/80 backdrop-blur-2xl shadow-xl transition-all duration-300',
-            'hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
-          )}
-        >
-          <div className="relative size-full overflow-hidden rounded-full border border-white/20">
-            <img
-              src={activeChar.photo}
-              alt={activeChar.name}
-              className={cn(
-                'size-full object-cover transition-transform duration-300 group-hover:scale-110',
-                (activeId === 'rera' || activeId === 'area') && 'animate-companion-blink',
-              )}
-              style={{ objectPosition: currentTheme.avatarCrop }}
-            />
-          </div>
-          <span className="absolute bottom-0 right-0 size-3.5 rounded-full bg-emerald-500 border-2 border-card" />
-        </button>
-      </div>
+  const switchCharacter = (nextId: CharacterId) => {
+    if (nextId === activeId) return
+    setActiveId(nextId)
+    setTyping(false)
+    if (!hasGreeted[nextId]) triggerGreetingIfNeeded(nextId)
+  }
+  const motionOn = !shouldReduceMotion
 
-      {/* The chat — a pocket notebook in the corner */}
-      <section
-        ref={panelRef}
-        role="dialog"
-        aria-modal="false"
-        aria-label="Chat with Joal and his cats"
-        className={cn(
-          'fixed z-50 flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-all duration-300 ease-out shadow-lift',
-          'companion-panel-pos',
-          isOpen
-            ? 'pointer-events-auto opacity-100 scale-100 origin-bottom-right'
-            : 'pointer-events-none opacity-0 scale-95 origin-bottom-right',
-        )}
-      >
-        {/* Header */}
-        <header className="relative shrink-0 border-b border-border bg-secondary/40 px-3.5 pb-2.5 pt-3 companion-header-compact">
-          <span
-            aria-hidden
-            className="tape absolute -top-1 left-1/2 h-3.5 w-16 -translate-x-1/2 rounded-[2px] [transform:rotate(-1deg)]"
-          />
+  return <>
+    <div className={cn('fixed z-50 select-none', hasPwaPrompt ? 'companion-launcher-bottom-pwa' : 'companion-launcher-bottom', isOpen && 'pointer-events-none opacity-0')}>
+      {showHint && !isOpen && <aside role="status" aria-live="polite" className="pointer-events-auto absolute bottom-full right-0 mb-2 flex w-max max-w-[15rem] items-center gap-2 border-2 border-foreground bg-card px-3 py-2 text-foreground shadow-[4px_4px_0_0_var(--foreground)] sm:max-w-xs">
+        <p className="marginalia min-w-0 text-sm leading-tight">Joal &amp; the cats are in — tap to chat</p>
+        <button type="button" onClick={() => { hintDismissedRef.current = true; setShowHint(false) }} aria-label="Dismiss the companion hint" className="inline-flex size-7 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground"><X className="size-4" /></button>
+      </aside>}
+      <motion.button ref={launcherRef} type="button" onClick={() => setIsOpen(true)} aria-label="Open the chat with Joal and his cats" aria-expanded={isOpen} tabIndex={isOpen ? -1 : 0} aria-hidden={isOpen}
+        whileHover={motionOn ? { y: -3, scale: 1.04 } : undefined} whileTap={motionOn ? { scale: 0.96 } : undefined}
+        className="group relative flex size-14 items-center justify-center rounded-full border-2 border-foreground bg-card p-1 text-foreground shadow-[4px_4px_0_0_var(--foreground)] transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <motion.span animate={motionOn && avatarReaction ? { scale: [1, 1.16, 1] } : undefined} className="relative size-full overflow-hidden rounded-full border border-border">
+          <img src={activeChar.photo} alt={activeChar.name} className="size-full object-cover" style={{ objectPosition: currentTheme.avatarCrop }} />
+        </motion.span><span className="absolute bottom-0 right-0 size-3.5 rounded-full border-2 border-card bg-primary" />
+      </motion.button>
+    </div>
 
-          <div className="flex items-center justify-between gap-3">
+    <AnimatePresence>
+      {isOpen && <motion.section role="dialog" aria-modal="false" aria-label="Chat with Joal and his cats" aria-hidden={!isOpen} inert={!isOpen}
+        initial={motionOn ? { opacity: 0, scale: 0.92, x: 22, y: 18 } : { opacity: 1 }}
+        animate={{ opacity: 1, scale: motionOn ? 1 : 1, x: 0, y: 0 }} exit={motionOn ? { opacity: 0, scale: 0.94, x: 18, y: 16 } : { opacity: 1 }} transition={motionOn ? SPRING : { duration: 0 }}
+        className="companion-panel-pos fixed z-50 flex min-h-0 flex-col overflow-hidden bg-card text-foreground nb-card nb-shadow-lg">
+        <header className="companion-header-compact shrink-0 border-b-2 border-foreground bg-secondary px-3 pb-2 pt-3">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2.5">
-              <div
-                className={cn(
-                  'relative size-11 shrink-0 overflow-hidden rounded-full border border-border companion-avatar-compact',
-                  avatarReaction ? 'animate-companion-pop' : 'animate-companion-bob',
-                )}
-              >
-                <img
-                  src={activeChar.photo}
-                  alt={activeChar.name}
-                  className={cn(
-                    'size-full object-cover transition-transform duration-300',
-                    (activeId === 'rera' || activeId === 'area') && 'animate-companion-blink',
-                  )}
-                  style={{ objectPosition: currentTheme.avatarCrop }}
-                />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-baseline gap-2">
-                  <h3 className="truncate text-[15px] font-bold leading-tight">
-                    {activeChar.name}
-                  </h3>
-                  <span className={cn('truncate text-xs', currentTheme.accent)}>
-                    {activeChar.species}
-                  </span>
-                </div>
-                <p className="marginalia truncate text-base leading-tight">
-                  {currentTheme.roleNote}
-                </p>
-              </div>
+              <motion.div className="companion-avatar-compact relative size-11 shrink-0 overflow-hidden rounded-full border-2 border-foreground bg-card" animate={motionOn && avatarReaction ? { scale: [1, 1.14, 1] } : motionOn ? { y: [0, -1, 0] } : undefined} transition={motionOn && avatarReaction ? { duration: .42 } : { duration: 3.4, repeat: Infinity }}>
+                <img src={activeChar.photo} alt={activeChar.name} className="size-full object-cover" style={{ objectPosition: currentTheme.avatarCrop }} />
+              </motion.div>
+              <div className="min-w-0"><div className="flex items-baseline gap-2"><h3 className="truncate text-sm font-extrabold">{activeChar.name}</h3><span className="truncate nb-chip nb-chip-muted">{activeChar.species}</span></div><p className="truncate text-xs text-muted-foreground">{currentTheme.roleNote}</p></div>
             </div>
-
-            <button
-              type="button"
-              onClick={() => setIsOpen(false)}
-              aria-label="Close the chat"
-              className="relative inline-flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring touch-target-expand"
-            >
-              <X className="size-4" />
-            </button>
+            <div className="flex shrink-0 items-center gap-1">
+              <button type="button" onClick={clearThread} aria-label={`Clear ${activeChar.name} chat`} title={`Clear ${activeChar.name} chat`} className="inline-flex size-9 items-center justify-center bg-card nb-btn nb-btn-sm hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><Brush className="size-4" /></button>
+              <button type="button" onClick={closePanel} aria-label="Close the chat" className="inline-flex size-9 items-center justify-center bg-card nb-btn nb-btn-sm hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><X className="size-4" /></button>
+            </div>
           </div>
-
-          {/* Character switcher */}
-          <div className="mt-3 flex items-center gap-1 rounded-md border border-border bg-card p-1">
+          <div role="group" aria-label="Choose a chat character" className="mt-2.5 flex gap-1">
             {CHARACTER_ORDER.map((id) => {
               const char = CHARACTERS[id]
-              const isActive = activeId === id
-
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => handleSwitchCharacter(id)}
-                  aria-selected={isActive}
-                  aria-label={`Switch to ${char.name} (${char.species})`}
-                  className={cn(
-                    'flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded px-2 py-1.5 text-xs transition-colors',
-                    isActive
-                      ? 'bg-secondary font-semibold text-foreground'
-                      : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground',
-                  )}
-                >
-                  <span className="relative size-5 shrink-0 overflow-hidden rounded-full">
-                    <img
-                      src={char.photo}
-                      alt=""
-                      className="size-full object-cover"
-                      style={{ objectPosition: CHARACTER_THEMES[id].avatarCrop }}
-                    />
-                  </span>
-                  <span className="truncate">{char.name}</span>
-                </button>
-              )
+              const selected = activeId === id
+              return <button key={id} type="button" onClick={() => switchCharacter(id)} disabled={isTyping} aria-pressed={selected} aria-label={`Chat as ${char.name}, ${char.species}`} className={cn('relative flex min-h-9 min-w-0 flex-1 items-center justify-center gap-1.5 px-1.5 text-xs nb-btn nb-btn-sm', selected ? 'nb-pressed' : 'bg-card text-foreground hover:bg-secondary')}>
+                {selected && <motion.span layoutId={motionOn ? "companion-active-character" : undefined} className="absolute inset-0 -z-0 bg-foreground" transition={motionOn ? SPRING : { duration: 0 }} />}
+                <img src={char.photo} alt="" className="relative z-10 size-5 shrink-0 rounded-full object-cover" style={{ objectPosition: CHARACTER_THEMES[id].avatarCrop }} /><span className="relative z-10 truncate">{char.name}</span>
+              </button>
             })}
           </div>
         </header>
 
-        {/* Messages */}
-        <div
-          role="log"
-          aria-live="polite"
-          aria-label={`Conversation with ${activeChar.name}`}
-          className="ruled flex-1 min-h-[70px] overflow-y-auto overscroll-contain px-3.5 py-3 sm:min-h-[100px]"
-        >
-          {currentMessages.map((msg) => {
-            const isBot = msg.sender === 'bot'
-
-            return (
-              <div
-                key={msg.id}
-                className={cn('mb-3 flex flex-col', isBot ? 'items-start' : 'items-end')}
-              >
-                <div
-                  className={cn(
-                    'max-w-[85%] rounded-[18px] px-4 py-2.5 text-[14px] leading-relaxed select-text',
-                    isBot
-                      ? 'bg-secondary/70 text-foreground rounded-bl-[4px] border border-border/60 backdrop-blur-md'
-                      : 'bg-[#007aff] text-white rounded-br-[4px] shadow-xs shadow-blue-500/20',
-                  )}
-                >
-                  <p className="whitespace-pre-line break-words">{msg.text}</p>
-                </div>
-
-                <div className="mt-1 flex items-center gap-1.5 px-1 text-[10px] text-muted-foreground">
-                  <span>{isBot ? activeChar.name : 'You'}</span>
-                  <span aria-hidden>·</span>
-                  <span className="measure">{msg.time}</span>
-                </div>
-              </div>
-            )
-          })}
-
-          {isTyping && (
-            <div className="animate-settle-soft mb-3 flex flex-col items-start">
-              <div className="flex items-center gap-2 rounded-md border border-border bg-secondary/50 px-3.5 py-2.5">
-                <div className="flex items-center gap-1">
-                  <span className="size-1.5 rounded-full bg-primary animate-companion-dot-1" />
-                  <span className="size-1.5 rounded-full bg-primary animate-companion-dot-2" />
-                  <span className="size-1.5 rounded-full bg-primary animate-companion-dot-3" />
-                </div>
-                <span className="text-xs text-muted-foreground">{currentTheme.typingLabel}</span>
-              </div>
-            </div>
-          )}
-
-          <div ref={messagesEndRef} />
+        <div ref={messagesBoxRef} role="log" aria-live="polite" aria-relevant="additions text" aria-label={`Conversation with ${activeChar.name}`} className="ruled flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-3 py-3">
+          <AnimatePresence initial={false} mode="popLayout">
+            {currentMessages.map((message, index) => {
+              const isBot = message.sender === 'bot'
+              return <motion.div key={message.id} initial={motionOn ? { opacity: 0, y: 8, scale: .98 } : { opacity: 1 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ ...SPRING, delay: motionOn ? index * 0.025 : 0 }} className={cn('mb-3 flex flex-col', isBot ? 'items-start' : 'items-end')}>
+                <div className={cn('max-w-[90%] border-2 border-foreground px-3 py-2 text-sm leading-relaxed nb-shadow-sm', isBot ? 'rounded-br-lg bg-secondary text-foreground' : 'rounded-bl-lg bg-primary text-primary-foreground')}><MessageText text={message.text} /></div>
+                <div className="mt-1 flex items-center gap-1.5 px-1 text-[10px] text-muted-foreground"><span>{isBot ? CHARACTERS[message.character].name : 'You'}</span><span aria-hidden>·</span><time className="measure">{message.time}</time></div>
+              </motion.div>
+            })}
+          </AnimatePresence>
+          <AnimatePresence>{isTyping && <motion.div initial={motionOn ? { opacity: 0, y: 6 } : { opacity: 1 }} animate={motionOn ? { opacity: 1, y: 0 } : { opacity: 1 }} exit={motionOn ? { opacity: 0 } : { opacity: 1 }} transition={motionOn ? SPRING : { duration: 0 }} className="mb-3 flex items-start"><div role="status" aria-label={currentTheme.typingLabel} className="flex items-center gap-2 border-2 border-foreground bg-secondary px-3 py-2"><span className="flex gap-1" aria-hidden><motion.i className="size-1.5 rounded-full bg-primary" animate={motionOn ? { y: [0, -4, 0] } : undefined} transition={{ duration: .8, repeat: Infinity }} /><motion.i className="size-1.5 rounded-full bg-primary" animate={motionOn ? { y: [0, -4, 0] } : undefined} transition={{ duration: .8, delay: .15, repeat: Infinity }} /><motion.i className="size-1.5 rounded-full bg-primary" animate={motionOn ? { y: [0, -4, 0] } : undefined} transition={{ duration: .8, delay: .3, repeat: Infinity }} /></span><span className="text-xs text-muted-foreground">{currentTheme.typingLabel}</span></div></motion.div>}</AnimatePresence>
         </div>
 
-        {/* Suggestions + input */}
-        <footer className="shrink-0 border-t border-border bg-secondary/30 p-2.5">
-          <div className="mb-2 flex items-center gap-1.5 overflow-x-auto pb-1 overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <span className="marginalia flex shrink-0 items-center gap-1 pl-0.5 text-base leading-none">
-              <Sparkles className="size-3" />
-              try:
-            </span>
-
-            {activeChar.suggestions.map((suggestion, idx) => (
-              <button
-                key={`${activeId}_sug_${idx}`}
-                type="button"
-                onClick={() => handleSendMessage(suggestion)}
-                disabled={isTyping}
-                aria-label={`Ask: ${suggestion}`}
-                className={cn(
-                  'min-h-[36px] shrink-0 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground',
-                  'transition-colors hover:border-primary/50 hover:text-foreground active:scale-95 disabled:opacity-50 disabled:pointer-events-none touch-target-expand',
-                )}
-              >
-                {suggestion}
-              </button>
-            ))}
+        <footer className="shrink-0 border-t-2 border-foreground bg-secondary p-2.5">
+          <div aria-label="Suggested topics" className="mb-2 flex items-center gap-1.5 overflow-x-auto overscroll-x-contain pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <span className="flex shrink-0 items-center gap-1 text-xs font-bold text-muted-foreground"><Sparkles className="size-3" />Topics</span>
+            {activeChar.suggestions.map((suggestion) => <button key={`${activeId}-${suggestion}`} type="button" onClick={() => handleSendMessage(suggestion)} disabled={isTyping} aria-label={`Ask: ${suggestion}`} className="nb-btn nb-btn-sm nb-btn-accent !min-h-10 shrink-0 !px-2.5 !py-1 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50">{suggestion}</button>)}
           </div>
-
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              handleSendMessage()
-            }}
-            className="flex items-center gap-2"
-          >
-            <div className="relative min-w-0 flex-1">
-              <input
-                ref={inputRef}
-                type="text"
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                placeholder={currentTheme.inputPlaceholder}
-                disabled={isTyping}
-                aria-label={`Message ${activeChar.name}`}
-                className={cn(
-                  'w-full rounded-md border border-border bg-card px-3.5 py-2.5 text-base text-foreground leading-normal sm:py-2 sm:text-[13px]',
-                  'transition-colors focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/40',
-                  'disabled:opacity-60',
-                )}
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={!inputValue.trim() || isTyping}
-              aria-label="Send message"
-              className={cn(
-                'inline-flex size-11 shrink-0 items-center justify-center rounded-md border transition-all duration-200 sm:size-9',
-                inputValue.trim() && !isTyping
-                  ? 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90 active:scale-95'
-                  : 'border-border bg-secondary/50 text-muted-foreground opacity-50 cursor-not-allowed',
-              )}
-            >
-              <SendHorizonal className="size-4" />
-            </button>
+          <form onSubmit={(event) => { event.preventDefault(); handleSendMessage() }} className="flex items-center gap-2">
+            <input ref={inputRef} type="text" value={inputValue} onChange={(event) => setInputValue(event.target.value)} placeholder={currentTheme.inputPlaceholder} disabled={isTyping} aria-label={`Message ${activeChar.name}`} className="min-w-0 flex-1 border-2 border-foreground bg-card px-3 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-60 sm:py-2 sm:text-sm" />
+            <button type="submit" disabled={!inputValue.trim() || isTyping} aria-label="Send message" className="inline-flex size-11 shrink-0 items-center justify-center nb-btn nb-btn-primary disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none sm:size-10"><SendHorizonal className="size-4" /></button>
           </form>
         </footer>
-      </section>
-    </>
-  )
+      </motion.section>}
+    </AnimatePresence>
+  </>
 }

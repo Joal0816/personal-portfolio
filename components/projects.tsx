@@ -1,34 +1,32 @@
 'use client'
 
-import { useMemo, useState, useEffect, type ReactNode } from 'react'
+import { useMemo, useState, useEffect, useRef, type ReactNode } from 'react'
 import Image from 'next/image'
 import {
   ArrowUpRight,
   ExternalLink,
   Search,
   X,
-  Copy,
-  Check,
   Cpu,
   PackageCheck,
+  NotebookText,
 } from 'lucide-react'
 import { GithubIcon } from '@/components/brand-icons'
 import { Reveal } from '@/components/reveal'
 import { ProjectModal } from '@/components/project-modal'
-import { HyphenSafe } from '@/components/text-fixes'
 import {
   projects,
   sortProjects,
   projectDateLabel,
   projectCategories,
   projectPrimaryLink,
+  projectThumb,
   type Project,
   type ProjectCategory,
 } from '@/lib/portfolio-data'
 import { cn } from '@/lib/utils'
 
 type Filter = 'All' | ProjectCategory
-type DrawerTab = 'specs' | 'code' | 'flow'
 
 function ProjectTitleLink({
   project,
@@ -52,6 +50,15 @@ function ProjectTitleLink({
   )
 }
 
+function hostOf(url?: string): string {
+  if (!url || url === '#') return ''
+  try {
+    return new URL(url).hostname.replace(/^www\./, '')
+  } catch {
+    return ''
+  }
+}
+
 export function Projects() {
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest')
   const [filter, setFilter] = useState<Filter>('All')
@@ -59,22 +66,18 @@ export function Projects() {
   const [selectedTag, setSelectedTag] = useState<string | null>(null)
   const [selected, setSelected] = useState<Project | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
+  const [showAll, setShowAll] = useState(false)
+  const triggerRef = useRef<HTMLElement | null>(null)
 
-  const [openDrawer, setOpenDrawer] = useState<string | null>(null)
-  const [copiedSnippet, setCopiedSnippet] = useState<string | null>(null)
-
-  // The search hint is shortened on small screens so it never clips mid-word.
-  const fullPlaceholder =
-    'Search the notebooks — a chip, a protocol, a name (STM32, FreeRTOS, YOLO, I2C…)'
+  const fullPlaceholder = 'Search by title, tool, or chip (STM32, FreeRTOS, YOLO…)'
   const [searchPlaceholder, setSearchPlaceholder] = useState(fullPlaceholder)
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 640px)')
-    const apply = () => setSearchPlaceholder(mq.matches ? 'Search the notebooks…' : fullPlaceholder)
+    const apply = () => setSearchPlaceholder(mq.matches ? 'Search projects…' : fullPlaceholder)
     apply()
     mq.addEventListener('change', apply)
     return () => mq.removeEventListener('change', apply)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [fullPlaceholder])
 
   const filters: Filter[] = ['All', ...projectCategories]
 
@@ -90,9 +93,20 @@ export function Projects() {
     'Next.js',
   ]
 
+  const selectedWork = useMemo(
+    () =>
+      projects
+        .filter((project) => project.featured)
+        .sort((a, b) => (a.selectedRank ?? 99) - (b.selectedRank ?? 99)),
+    [],
+  )
+
   const visible = useMemo(() => {
     return sortProjects(projects.filter((p) => {
-      const matchesCategory = filter === 'All' || p.category === filter
+      const matchesCategory =
+        filter === 'All' ||
+        p.category === filter ||
+        (p.secondaryCategories?.includes(filter) ?? false)
       const matchesTag =
         !selectedTag || p.tags.some((t) => t.toLowerCase().includes(selectedTag.toLowerCase()))
 
@@ -113,103 +127,258 @@ export function Projects() {
     const map: Record<string, number> = { All: projects.length }
     for (const p of projects) {
       map[p.category] = (map[p.category] || 0) + 1
+      for (const extra of p.secondaryCategories ?? []) {
+        map[extra] = (map[extra] || 0) + 1
+      }
     }
     return map
   }, [])
 
-  const featured = visible[0]
-  const rest = visible.slice(1)
+  const searching = searchQuery.trim().length > 0 || selectedTag !== null || filter !== 'All'
+  const expanded = showAll || searching
+  const listed = expanded ? visible : visible.slice(0, 6)
 
   function openProject(project: Project) {
+    if (document.activeElement instanceof HTMLElement) triggerRef.current = document.activeElement
     setSelected(project)
     setModalOpen(true)
   }
 
-  function toggleDrawer(title: string, tab: DrawerTab) {
-    const key = `${title}::${tab}`
-    setOpenDrawer((prev) => (prev === key ? null : key))
-  }
-
-  function copyCode(title: string, code: string) {
-    navigator.clipboard.writeText(code)
-    setCopiedSnippet(title)
-    setTimeout(() => setCopiedSnippet(null), 2000)
+  function handleModalOpenChange(open: boolean) {
+    setModalOpen(open)
+    if (!open) {
+      requestAnimationFrame(() => triggerRef.current?.focus())
+    }
   }
 
   return (
-    <section id="projects" className="relative border-t border-border bg-transparent py-12 md:py-20">
-      <div className="pointer-events-none absolute inset-0 opacity-0 [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)]" />
-
-      <div className="relative mx-auto max-w-6xl px-5 pt-14 pb-12 sm:px-8 md:pt-18 md:pb-14">
-        {/* Header */}
+    <section id="projects" className="relative border-t-2 border-foreground py-12 md:py-16">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <Reveal>
-          <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="flex flex-wrap items-end justify-between gap-5">
             <div>
-              <h2 className="max-w-2xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
-                Things I&apos;ve built.
+              <p className="meta">01 / SELECTED WORK</p>
+              <h2 className="mt-1 max-w-2xl font-display text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-5xl">
+                Built, shipped, and documented.
               </h2>
-              <p className="mt-4 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">
-                Firmware, tiny AI models, hardware rigs, and the web apps that
-                make them useful. Every entry points to project evidence: a live build, repository, or documentation.
+              <p className="mt-4 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
+                Firmware, tiny AI models, hardware rigs, and the web apps that make
+                them useful. Every entry points to evidence — a live build, a
+                repository, or a write-up — and states its current status.
               </p>
             </div>
             <p className="meta" role="status" aria-live="polite">
-              showing {visible.length} of {projects.length} · pinned first · {sortOrder === 'newest' ? 'Newest' : 'Oldest'} first
+              showing {listed.length} of {projects.length} · pinned first ·{' '}
+              {sortOrder === 'newest' ? 'Newest first' : 'Oldest first'}
             </p>
           </div>
         </Reveal>
 
-        <div className="mt-8 border-y border-border py-5">
-          <h3 className="text-base font-semibold">Selected work</h3>
-          <p className="mt-1 text-sm text-muted-foreground">Start with a live system, a documented firmware build, or an award-winning web app.</p>
-          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
-            {projects.filter((project) => project.featured).map((project) => (
-              <ProjectTitleLink key={project.title} project={project} onOpen={() => openProject(project)} className="inline-flex min-h-11 items-center gap-2 text-left text-sm font-medium text-primary underline-offset-4 hover:underline">
-                {project.title}<ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
-              </ProjectTitleLink>
-            ))}
-          </div>
-        </div>
-
-        {/* Search */}
-        <Reveal delay={60}>
-          <div className="mt-10 space-y-4">
-            <div className="relative flex items-center">
-              <Search className="absolute left-3.5 size-4 text-muted-foreground" />
-              <input
-                type="search"
-                aria-label="Search projects"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={searchPlaceholder}
-                className="min-h-[46px] w-full rounded-md border border-border bg-card pl-10 pr-10 py-2.5 text-sm text-foreground outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-primary"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  aria-label="Clear search"
-                  className="absolute right-3 rounded p-1 text-muted-foreground hover:text-foreground"
-                >
-                  <X className="size-4" />
-                </button>
-              )}
+        {/* Selected work ledger */}
+        <Reveal delay={60} tilt={-0.25}>
+          <div className="mt-8 overflow-hidden rounded-lg border-2 border-foreground bg-card shadow-[6px_6px_0_0_var(--foreground)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-foreground bg-accent px-4 py-3 text-accent-foreground">
+              <div>
+                <h3 className="font-display text-xl font-extrabold tracking-tight">Selected work</h3>
+                <p className="mt-0.5 text-xs font-semibold text-accent-foreground/80">
+                  Start with the live systems and documented builds. Tap any row for the full note.
+                </p>
+              </div>
+              <span className="nb-chip bg-card text-card-foreground">
+                {selectedWork.length} picks
+              </span>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">Pinned work stays first; this control changes the order of dated projects. Dates show when a repository was created or the work was showcased.</p>
-              <label className="flex shrink-0 items-center gap-2 text-sm font-medium">
-                Sort by
-                <select aria-describedby="project-sort-help" value={sortOrder} onChange={(event) => setSortOrder(event.target.value as 'newest' | 'oldest')} className="min-h-11 cursor-pointer rounded-md border border-border bg-card px-3 text-foreground">
+            <div className="hidden grid-cols-[2rem_minmax(0,1.05fr)_minmax(0,1.45fr)_minmax(0,0.9fr)_minmax(0,1.05fr)_2.75rem] gap-3 border-b-2 border-foreground bg-secondary px-3.5 py-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-secondary-foreground md:grid">
+              <span>#</span>
+              <span>Project</span>
+              <span>What it is</span>
+              <span>Status</span>
+              <span>Deployed</span>
+              <span aria-hidden="true" />
+            </div>
+
+            <div className="divide-y-2 divide-foreground/75">
+              {selectedWork.map((project, index) => {
+                const host = hostOf(project.demo)
+                return (
+                  <article
+                    key={project.title}
+                    className="group grid grid-cols-[minmax(0,1fr)_2.75rem] gap-x-3 gap-y-1 px-3.5 py-2.5 transition-colors hover:bg-accent/25 md:grid-cols-[2rem_minmax(0,1.05fr)_minmax(0,1.45fr)_minmax(0,0.9fr)_minmax(0,1.05fr)_2.75rem] md:items-center"
+                  >
+                    <span className="measure hidden text-xs font-bold text-muted-foreground md:block">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+
+                    <div className="min-w-0">
+                      <h4 className="font-display text-[15px] font-extrabold leading-snug sm:text-base">
+                        <button
+                          type="button"
+                          onClick={() => openProject(project)}
+                          className="text-left underline-offset-4 transition-colors hover:text-primary group-hover:underline"
+                        >
+                          {project.title}
+                        </button>
+                      </h4>
+                      <span
+                        className={cn(
+                          'nb-chip mt-1 w-fit !text-[10px] md:!hidden',
+                          project.status === 'Live' ? 'nb-chip-live' : 'nb-chip-progress',
+                        )}
+                      >
+                        {project.status ?? 'In progress'}
+                      </span>
+                    </div>
+
+                    <p className="hidden min-w-0 text-sm leading-snug text-foreground/80 md:line-clamp-2 md:block">
+                      {project.description}
+                    </p>
+
+                    <div className="hidden min-w-0 md:block">
+                      <span
+                        className={cn(
+                          'nb-chip',
+                          project.status === 'Live' ? 'nb-chip-live' : 'nb-chip-progress',
+                        )}
+                      >
+                        {project.status ?? 'In progress'}
+                      </span>
+                    </div>
+
+                    <div className="col-start-1 row-start-2 min-w-0 md:col-start-5 md:row-start-1">
+                      {host ? (
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                          <a
+                            href={project.demo}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`${project.demoLabel || 'Open live'}: ${project.title}`}
+                            className="measure inline-flex max-w-full items-center gap-1.5 text-xs font-bold text-primary underline decoration-2 underline-offset-2 transition-colors hover:text-foreground"
+                          >
+                            <span className="truncate">{host}</span>
+                            <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+                          </a>
+                          {project.additionalLinks?.map((link) => (
+                            <a
+                              key={link.href}
+                              href={link.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`${link.label}: ${project.title}`}
+                              className="measure inline-flex max-w-full items-center gap-1.5 text-xs font-bold text-primary underline decoration-2 underline-offset-2 transition-colors hover:text-foreground"
+                            >
+                              <span className="truncate">{hostOf(link.href) || link.label}</span>
+                              <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+                            </a>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="measure text-xs text-muted-foreground">
+                          {project.repo ? 'source only' : 'not public yet'}
+                        </span>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => openProject(project)}
+                      aria-label={`Open ${project.title}`}
+                      title="Open the full note"
+                      className="nb-btn nb-btn-sm col-start-2 row-start-1 !h-11 !w-11 shrink-0 !min-h-11 !p-0 md:col-start-6"
+                    >
+                      <NotebookText className="size-4" aria-hidden="true" />
+                    </button>
+                  </article>
+                )
+              })}
+            </div>
+          </div>
+        </Reveal>
+
+        {/* Controls for the full index */}
+        <Reveal delay={80}>
+          <div className="mt-10">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h3 className="font-display text-2xl font-extrabold tracking-tight">The full index</h3>
+                <p className="mt-0.5 text-sm text-muted-foreground">
+                  Filter by domain, search the notebooks, or click a card for specs, code, and how it flows.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-col gap-3 md:flex-row md:items-center">
+              <div className="relative min-w-0 flex-1">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                <input
+                  type="search"
+                  aria-label="Search projects"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={searchPlaceholder}
+                  className="min-h-[46px] w-full rounded-md border-2 border-foreground bg-card py-2.5 pl-10 pr-10 text-sm text-foreground shadow-[2px_2px_0_0_var(--foreground)] outline-none transition-shadow focus:shadow-[4px_4px_0_0_var(--foreground)]"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Clear search"
+                    className="absolute right-2 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-foreground"
+                  >
+                    <X className="size-4" />
+                  </button>
+                )}
+              </div>
+
+              <label className="flex shrink-0 items-center gap-2 text-sm font-bold">
+                <span>Sort by</span>
+                <select
+                  aria-describedby="project-sort-help"
+                  value={sortOrder}
+                  onChange={(event) => setSortOrder(event.target.value as 'newest' | 'oldest')}
+                  className="min-h-11 cursor-pointer rounded-md border-2 border-foreground bg-card px-3 text-sm font-semibold text-foreground shadow-[2px_2px_0_0_var(--foreground)]"
+                >
                   <option value="newest">Newest first</option>
                   <option value="oldest">Oldest first</option>
                 </select>
-                <span id="project-sort-help" className="sr-only">Pinned projects stay at the top; this selection sorts dated projects.</span>
+                <span id="project-sort-help" className="sr-only">
+                  Pinned projects stay at the top; this selects the order of dated projects.
+                </span>
               </label>
             </div>
 
+            {/* Domain tabs */}
+            <div
+              className="scroll-strip mt-4 flex border-b-2 border-foreground"
+              role="group"
+              aria-label="Filter projects by domain"
+            >
+              {filters.map((f) => {
+                const isActive = filter === f
+                return (
+                  <button
+                    key={f}
+                    type="button"
+                    aria-pressed={isActive}
+                    data-active={isActive}
+                    onClick={() => setFilter(f)}
+                    className={cn(
+                      'index-tab flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap border-r-2 border-foreground px-3.5 py-2.5 text-sm transition-colors last:border-r-0',
+                      isActive
+                        ? 'bg-foreground font-bold text-background'
+                        : 'font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground',
+                    )}
+                  >
+                    <span>{f === 'All' ? 'Everything' : f}</span>
+                    <span className="measure text-[10px] opacity-75">{counts[f] || 0}</span>
+                    {isActive && <span aria-hidden="true">✓</span>}
+                  </button>
+                )
+              })}
+            </div>
+
             {/* Quick tags */}
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+            <div className="mt-3 flex flex-wrap items-center gap-2">
               <span className="marginalia text-lg leading-none">by tag:</span>
               {popularTags.map((tag) => {
                 const isSelected = selectedTag?.toLowerCase() === tag.toLowerCase()
@@ -219,14 +388,10 @@ export function Projects() {
                     type="button"
                     onClick={() => setSelectedTag(isSelected ? null : tag)}
                     aria-pressed={isSelected}
-                    className={cn(
-                      'min-h-[44px] rounded-sm border px-2.5 py-1 text-xs transition-colors',
-                      isSelected
-                        ? 'border-primary bg-primary text-primary-foreground font-semibold'
-                        : 'border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground',
-                    )}
+                    className={cn('nb-btn nb-btn-sm !min-h-11', isSelected && 'nb-pressed')}
                   >
                     {tag}
+                    {isSelected && <span aria-hidden="true">✓</span>}
                   </button>
                 )
               })}
@@ -234,446 +399,151 @@ export function Projects() {
                 <button
                   type="button"
                   onClick={() => setSelectedTag(null)}
-                  className="pencil-underline ml-1 text-xs text-primary"
+                  className="pencil-underline ml-1 inline-flex min-h-11 items-center text-xs font-bold text-primary"
                   data-active="true"
                 >
-                  clear
+                  clear tag
                 </button>
               )}
             </div>
           </div>
         </Reveal>
 
-        {/* Category index tabs */}
-        <Reveal delay={80}>
-          <div
-            className="scroll-strip mt-8 -mx-5 flex border-b border-border px-5 sm:mx-0 sm:px-0"
-            role="group"
-            aria-label="Filter projects by domain"
-          >
-            {filters.map((f) => {
-              const isActive = filter === f
+        {/* Full index — compact, dense rows */}
+        {visible.length > 0 && (
+          <>
+          <ul className="mt-5 grid gap-2 md:grid-cols-2" aria-label="All projects">
+            {listed.map((project) => {
+              const primaryLink = projectPrimaryLink(project)
               return (
-                <button
-                  key={f}
-                  type="button"
-                  aria-pressed={isActive}
-                  data-active={isActive}
-                  onClick={() => setFilter(f)}
-                  className={cn(
-                    'index-tab flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap px-4 py-2.5 text-sm transition-colors',
-                    isActive
-                      ? 'text-primary font-semibold'
-                      : 'text-muted-foreground hover:text-foreground',
-                  )}
+                <li
+                  key={project.title}
+                  data-project-date={project.date || ''}
+                  data-project-pinned={project.pinned ? 'true' : 'false'}
+                  className="nb-card group grid grid-cols-[3.75rem_minmax(0,1fr)] items-start gap-2.5 p-2 transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--foreground)]"
                 >
-                  <span>{f === 'All' ? 'Everything' : f}</span>
-                  <span className="measure text-[10px] text-muted-foreground">
-                    {counts[f] || 0}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-        </Reveal>
-
-        {/* Featured entry — the big taped print */}
-        {featured && (
-          <Reveal as="article" className="mt-12" tilt={-0.4}>
-            <div className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-12">
-              <div className="group">
-                <div className="photo-print relative rounded-[3px] p-2.5">
-                  <span
-                    aria-hidden
-                    className="tape absolute -top-2.5 left-8 h-5 w-20 rounded-[2px] [transform:rotate(-2deg)]"
-                  />
                   <button
                     type="button"
-                    onClick={() => openProject(featured)}
-                    className="thumb-mat block w-full"
-                    aria-label={`Open ${featured.title}`}
+                    onClick={() => openProject(project)}
+                    aria-label={`Open ${project.title}`}
+                    className="thumb-mat mt-0.5 block aspect-[4/3] w-full"
                   >
-                    {featured.image && featured.image !== '/placeholder.svg' ? (
+                    {project.image && project.image !== '/placeholder.svg' ? (
                       <Image
-                        src={featured.image}
-                        alt={`${featured.title} — project screenshot`}
-                        width={640}
-                        height={420}
-                        className="aspect-[3/2] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                        sizes="(max-width: 1024px) 100vw, 40vw"
+                        src={projectThumb(project.image)}
+                        alt=""
+                        width={112}
+                        height={84}
+                        sizes="60px"
+                        className="size-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                       />
-                      ) : (
-                        <span aria-hidden="true" className="flex aspect-[3/2] w-full flex-col items-center justify-center gap-3 bg-secondary text-primary">
-                          {featured.favicon ? (
-                            <Image src={featured.favicon} alt="" width={56} height={56} className="size-14 object-contain" />
-                          ) : (
-                            <PackageCheck className="size-10" />
-                          )}
-                          <span className="px-3 text-center text-sm font-semibold">{featured.title}</span>
-                        </span>
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <div className="min-w-0 lg:pt-2">
-                <p className="marginalia text-xl leading-none">
-                  {featured.category}
-                  {featured.badge ? ` · ${featured.badge}` : ''}
-                </p>
-                <h3
-                  className="mt-2 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl"
-                >
-                  <ProjectTitleLink project={featured} onOpen={() => openProject(featured)} className="inline-flex items-center gap-3 text-left transition-colors hover:text-primary">
-                    {featured.favicon && (
-                      <span className="relative inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-card p-1 shadow-xs">
-                        <Image
-                          src={featured.favicon}
-                          alt=""
-                          width={24}
-                          height={24}
-                          className="size-full object-contain"
-                        />
+                    ) : (
+                      <span className="flex size-full items-center justify-center bg-secondary text-primary">
+                        {project.favicon ? (
+                          <Image src={project.favicon} alt="" width={32} height={32} className="size-8 object-contain" />
+                        ) : (
+                          <PackageCheck className="size-5" aria-hidden="true" />
+                        )}
                       </span>
                     )}
-                    <span>{featured.title}</span>
-                  </ProjectTitleLink>
-                </h3>
-                <p className="mt-3 text-sm text-muted-foreground" data-project-date={featured.date || ''} data-project-pinned={featured.pinned ? 'true' : 'false'}>{projectDateLabel(featured)}</p>
-                {featured.role && <p className="mt-1 text-sm text-muted-foreground">{featured.role}</p>}
-                <p className="mt-4 max-w-[54ch] text-pretty text-base leading-relaxed text-foreground/85">
-                  {featured.description}
-                </p>
-
-                {featured.telemetrySpec && (
-                  <dl className="measure mt-6 grid grid-cols-2 gap-x-6 gap-y-2 border-t border-border pt-4 text-xs sm:grid-cols-4">
-                    <div>
-                      <dt className="text-muted-foreground">board</dt>
-                      <dd className="mt-0.5 font-semibold text-foreground">
-                        <HyphenSafe text={featured.telemetrySpec.target} />
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-muted-foreground">link</dt>
-                      <dd className="mt-0.5 font-semibold text-foreground">
-                        <HyphenSafe text={featured.telemetrySpec.protocol} />
-                      </dd>
-                    </div>
-                    {featured.telemetrySpec.latency && (
-                      <div>
-                        <dt className="text-muted-foreground">timing</dt>
-                        <dd className="mt-0.5 font-semibold text-primary">
-                          <HyphenSafe text={featured.telemetrySpec.latency} />
-                        </dd>
-                      </div>
-                    )}
-                    {featured.telemetrySpec.clockSpeed && (
-                      <div>
-                        <dt className="text-muted-foreground">clock</dt>
-                        <dd className="mt-0.5 font-semibold text-foreground">
-                          <HyphenSafe text={featured.telemetrySpec.clockSpeed} />
-                        </dd>
-                      </div>
-                    )}
-                  </dl>
-                )}
-
-                <ul className="mt-5 flex flex-wrap gap-x-2 gap-y-1.5">
-                  {featured.tags.map((tag) => (
-                    <li
-                      key={tag}
-                      className="rounded-sm border border-border bg-card px-2 py-0.5 text-xs text-muted-foreground"
-                    >
-                      {tag}
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
-                  <button
-                    type="button"
-                    onClick={() => openProject(featured)}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-primary"
-                  >
-                    <span className="pencil-underline" data-active="true">
-                      Read the full note
-                    </span>
-                    <ArrowUpRight className="size-4" />
                   </button>
-                  {featured.demo && featured.demo !== '#' && (
-                    <a
-                      href={featured.demo}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-primary"
-                    >
-                      <ExternalLink className="size-4" />
-                      {featured.demoLabel || 'Open it live'}
-                    </a>
-                  )}
-                  {featured.repo && featured.repo !== '#' && (
-                    <a
-                      href={featured.repo}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-primary"
-                    >
-                      <GithubIcon className="size-4" />
-                      {featured.repoLabel || 'Source code'}
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
-          </Reveal>
-        )}
 
-        {/* The contents list */}
-        {rest.length > 0 && (
-          <ul className="mt-16 border-t border-border">
-            {rest.map((project) => {
-              const drawerKey =
-                openDrawer && openDrawer.startsWith(`${project.title}::`)
-                  ? openDrawer.split('::')[1]
-                  : null
-
-              return (
-                <li key={project.title} className="border-b border-border">
-                  <div className="group grid gap-x-6 gap-y-4 py-7 sm:grid-cols-[7.5rem_1fr_auto] sm:items-start">
-                    {/* Small taped thumbnail */}
-                    <div className="photo-print hidden rounded-[2px] p-1 sm:block">
+                  <div className="min-w-0">
+                    <div className="flex items-start justify-between gap-1.5">
+                      <h3 className="min-w-0 font-display text-[14px] font-extrabold leading-[1.15]">
+                        <ProjectTitleLink
+                          project={project}
+                          onOpen={() => openProject(project)}
+                          className="text-left underline-offset-4 transition-colors hover:text-primary hover:underline"
+                        >
+                          {project.title}
+                        </ProjectTitleLink>
+                      </h3>
                       <button
                         type="button"
                         onClick={() => openProject(project)}
-                        className="thumb-mat block w-full"
-                        aria-label={`Open ${project.title}`}
+                        aria-label={`Read note: ${project.title}`}
+                        className="nb-btn nb-btn-sm shrink-0 !min-h-9 !w-9 !p-0"
                       >
-                        {project.image !== '/placeholder.svg' ? (
-                          <Image
-                            src={project.image}
-                            alt={`${project.title} thumbnail`}
-                            width={220}
-                            height={140}
-                            className="aspect-[3/2] w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          />
-                        ) : (
-                          <span aria-hidden="true" className="flex aspect-[3/2] w-full items-center justify-center bg-secondary text-primary">
-                            {project.favicon ? (
-                              <Image src={project.favicon} alt="" width={40} height={40} className="size-10 object-contain" />
-                            ) : (
-                              <PackageCheck className="size-7" />
-                            )}
-                          </span>
-                        )}
+                        <NotebookText className="size-3.5" aria-hidden="true" />
                       </button>
                     </div>
 
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                        <h3
-                          className="text-xl font-bold leading-snug tracking-tight"
-                        >
-                          <ProjectTitleLink project={project} onOpen={() => openProject(project)} className="inline-flex min-h-11 items-center gap-2.5 text-left transition-colors hover:text-primary">
-                            {project.favicon && (
-                              <span className="relative inline-flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-[5px] border border-border bg-card p-0.5 shadow-xs">
-                                <Image
-                                  src={project.favicon}
-                                  alt=""
-                                  width={20}
-                                  height={20}
-                                  className="size-full object-contain"
-                                />
-                              </span>
-                            )}
-                            <span>{project.title}</span>
-                          </ProjectTitleLink>
-                        </h3>
-                        <span className="text-xs text-muted-foreground">
-                          {project.category}
-                        </span>
-                        {project.badge && (
-                          <span className="rounded-sm border border-border bg-card px-2 py-0.5 text-xs text-muted-foreground">
-                            {project.badge}
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-1 text-sm text-muted-foreground" data-project-date={project.date || ''} data-project-pinned={project.pinned ? 'true' : 'false'}>{projectDateLabel(project)}</p>
-                      {project.role && <p className="mt-1 text-sm text-muted-foreground">My contribution: {project.role}</p>}
-                      <p className="mt-2.5 max-w-[62ch] text-pretty text-sm leading-relaxed text-foreground/85">
-                        {project.description}
-                      </p>
-
-                      {/* Margin drawer: specs / code / flow — only the
-                          sections this note actually has */}
-                      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-                        {project.telemetrySpec && (
-                          <button
-                            type="button"
-                            aria-expanded={drawerKey === 'specs'}
-                            onClick={() => toggleDrawer(project.title, 'specs')}
-                            className="pencil-underline inline-flex min-h-[44px] items-center text-xs text-muted-foreground"
-                            data-active={drawerKey === 'specs'}
-                          >
-                            Specs
-                          </button>
-                        )}
-                        {project.codeSnippet && (
-                          <button
-                            type="button"
-                            aria-expanded={drawerKey === 'code'}
-                            onClick={() => toggleDrawer(project.title, 'code')}
-                            className="pencil-underline inline-flex min-h-[44px] items-center text-xs text-muted-foreground"
-                            data-active={drawerKey === 'code'}
-                          >
-                            Code
-                          </button>
-                        )}
-                        {project.architectureFlow && (
-                          <button
-                            type="button"
-                            aria-expanded={drawerKey === 'flow'}
-                            onClick={() => toggleDrawer(project.title, 'flow')}
-                            className="pencil-underline inline-flex min-h-[44px] items-center text-xs text-muted-foreground"
-                            data-active={drawerKey === 'flow'}
-                          >
-                            How it flows
-                          </button>
-                        )}
-                      </div>
-
-                      {drawerKey && (
-                        <div className="animate-settle-soft mt-3 rounded-md border border-border bg-card p-4">
-                          {drawerKey === 'specs' && project.telemetrySpec && (
-                            <dl className="measure grid grid-cols-2 gap-x-6 gap-y-2.5 text-xs sm:grid-cols-4">
-                              <div>
-                                <dt className="text-muted-foreground">board</dt>
-                                <dd className="mt-0.5 font-semibold text-foreground">
-                                  <HyphenSafe text={project.telemetrySpec.target} />
-                                </dd>
-                              </div>
-                              <div>
-                                <dt className="text-muted-foreground">link</dt>
-                                <dd className="mt-0.5 font-semibold text-foreground">
-                                  <HyphenSafe text={project.telemetrySpec.protocol} />
-                                </dd>
-                              </div>
-                              {project.telemetrySpec.latency && (
-                                <div>
-                                  <dt className="text-muted-foreground">timing</dt>
-                                  <dd className="mt-0.5 font-semibold text-primary">
-                                    <HyphenSafe text={project.telemetrySpec.latency} />
-                                  </dd>
-                                </div>
-                              )}
-                              {project.telemetrySpec.clockSpeed && (
-                                <div>
-                                  <dt className="text-muted-foreground">clock</dt>
-                                  <dd className="mt-0.5 font-semibold text-foreground">
-                                    <HyphenSafe text={project.telemetrySpec.clockSpeed} />
-                                  </dd>
-                                </div>
-                              )}
-                            </dl>
-                          )}
-
-                          {drawerKey === 'code' && project.codeSnippet && (
-                            <div>
-                              <div className="flex items-center justify-between gap-3">
-                                <span className="measure text-xs text-muted-foreground">
-                                  {project.codeSnippet.filename}
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    copyCode(project.title, project.codeSnippet!.code)
-                                  }
-                                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-border px-2 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
-                                >
-                                  {copiedSnippet === project.title ? (
-                                    <>
-                                      <Check className="size-3 text-primary" />
-                                      <span>Copied</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Copy className="size-3" />
-                                      <span>Copy</span>
-                                    </>
-                                  )}
-                                </button>
-                              </div>
-                              <pre className="mt-2.5 max-h-44 overflow-y-auto rounded-sm bg-secondary/60 p-3 text-xs leading-relaxed text-foreground/90">
-                                <code>{project.codeSnippet.code}</code>
-                              </pre>
-                            </div>
-                          )}
-
-                          {drawerKey === 'flow' && project.architectureFlow && (
-                            <ol className="flex flex-wrap items-center gap-x-2 gap-y-2 text-xs">
-                              {project.architectureFlow.map((step, idx) => (
-                                <li key={idx} className="flex items-center gap-2">
-                                  <span className="rounded-sm border border-border bg-secondary/60 px-2 py-1 text-foreground/90">
-                                    {step}
-                                  </span>
-                                  {idx < project.architectureFlow!.length - 1 && (
-                                    <span aria-hidden className="text-muted-foreground">
-                                      →
-                                    </span>
-                                  )}
-                                </li>
-                              ))}
-                            </ol>
-                          )}
-                        </div>
-                      )}
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                      <span className="nb-chip !px-1.5 !py-0 !text-[9.5px]">{project.badge || project.category}</span>
+                      <span className="measure hidden text-[9.5px] text-muted-foreground sm:inline">{project.category}</span>
                     </div>
 
-                    <div className="flex items-center gap-3 sm:flex-col sm:items-end sm:gap-2">
+                    <p className="mt-1 line-clamp-1 text-[11.5px] leading-snug text-foreground/75">
+                      {project.description}
+                    </p>
+
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] text-muted-foreground">
+                      <span data-project-date-label>{projectDateLabel(project)}</span>
                       {project.demo && project.demo !== '#' && (
                         <a
                           href={project.demo}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-[44px] items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-primary"
+                          className="inline-flex items-center gap-1 font-bold text-primary underline-offset-2 hover:underline"
                         >
-                          <ExternalLink className="size-3.5" />
-                          <span>{project.demoLabel || 'Live'}</span>
+                          <ExternalLink className="size-2.5" aria-hidden="true" />
+                          {project.demoLabel || 'Live'}
                         </a>
                       )}
-                      {project.repo && project.repo !== '#' && (
+                      {project.additionalLinks?.map((link) => (
+                        <a
+                          key={link.href}
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-bold text-primary underline-offset-2 hover:underline"
+                        >
+                          <ExternalLink className="size-2.5" aria-hidden="true" />
+                          {link.label}
+                        </a>
+                      ))}
+                      {project.repo && project.repo !== '#' && project.repo !== 'https://github.com/Joal0816' && (
                         <a
                           href={project.repo}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-[44px] items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-primary"
+                          className="inline-flex items-center gap-1 font-bold text-foreground underline-offset-2 hover:underline"
                         >
-                          <GithubIcon className="size-3.5" />
-                          <span>{project.repoLabel || 'Source code'}</span>
+                          <GithubIcon className="size-2.5" aria-hidden="true" />
+                          Source
                         </a>
                       )}
-                      <button
-                        type="button"
-                        onClick={() => openProject(project)}
-                        className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-primary"
-                      >
-                        <span className="pencil-underline">Open note</span>
-                        <ArrowUpRight className="size-3.5" />
-                      </button>
+                      {!primaryLink && <span>Note only</span>}
                     </div>
                   </div>
                 </li>
               )
             })}
           </ul>
+
+          {visible.length > 6 && !searching && (
+            <div className="mt-5 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setShowAll((value) => !value)}
+                aria-expanded={showAll}
+                className="nb-btn nb-btn-accent"
+              >
+                {showAll ? 'Show fewer projects' : `Show all ${visible.length} projects`}
+                <span aria-hidden="true">{showAll ? '↑' : '↓'}</span>
+              </button>
+            </div>
+          )}
+          </>
         )}
 
         {visible.length === 0 && (
-          <div className="mt-14 rounded-md border border-dashed border-border bg-card/60 p-12 text-center">
-            <Cpu className="mx-auto size-7 text-muted-foreground/50" />
-            <p className="mt-3 text-base font-semibold">Nothing on this page yet.</p>
+          <div className="mt-8 rounded-md border-2 border-dashed border-foreground bg-card p-10 text-center">
+            <Cpu className="mx-auto size-7 text-muted-foreground" aria-hidden="true" />
+            <p className="mt-3 text-base font-extrabold">Nothing in this drawer yet.</p>
             <p className="mt-1.5 text-sm text-muted-foreground">
-              No project matches that search. Try a different word, or clear the
-              filters.
+              No project matches that search. Try another word, or clear the filters.
             </p>
             <button
               type="button"
@@ -682,7 +552,7 @@ export function Projects() {
                 setSelectedTag(null)
                 setSearchQuery('')
               }}
-              className="mt-5 min-h-[44px] rounded-md border border-border bg-secondary/60 px-4 py-2 text-sm font-medium transition-colors hover:border-primary/50 hover:text-primary"
+              className="nb-btn nb-btn-accent mt-5"
             >
               Reset everything
             </button>
@@ -690,7 +560,7 @@ export function Projects() {
         )}
       </div>
 
-      <ProjectModal project={selected} open={modalOpen} onOpenChange={setModalOpen} />
+      <ProjectModal project={selected} open={modalOpen} onOpenChange={handleModalOpenChange} />
     </section>
   )
 }

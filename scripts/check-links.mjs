@@ -2,7 +2,11 @@ import { writeFileSync } from 'node:fs'
 import { certifications, projects, profile } from '../lib/portfolio-data.ts'
 
 const urls = [...new Set([
-  ...projects.flatMap((project) => [project.demo, project.repo]),
+  ...projects.flatMap((project) => [
+    project.demo,
+    project.repo,
+    ...(project.additionalLinks ?? []).map((link) => link.href),
+  ]),
   ...Object.values(profile.socials),
 ].filter((url) => url?.startsWith('https://'))) ]
 const results = []
