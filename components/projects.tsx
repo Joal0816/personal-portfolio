@@ -164,10 +164,15 @@ export function Projects() {
     const width = 420
     const height = 310
     const gap = 16
-    let left = rect.right + gap
-    if (left + width > window.innerWidth - 12) left = rect.left - width - gap
-    if (left < 12) {
-      left = Math.max(12, Math.min(window.innerWidth - width - 12, rect.left + rect.width / 2 - width / 2))
+    let left: number
+    if (element.dataset.previewSide === 'right') {
+      left = Math.max(12, Math.min(window.innerWidth - width - 12, rect.right - width))
+    } else {
+      left = rect.right + gap
+      if (left + width > window.innerWidth - 12) left = rect.left - width - gap
+      if (left < 12) {
+        left = Math.max(12, Math.min(window.innerWidth - width - 12, rect.left + rect.width / 2 - width / 2))
+      }
     }
     const minTop = Math.min(88, Math.max(12, window.innerHeight - height - 12))
     const top = Math.max(
@@ -230,6 +235,7 @@ export function Projects() {
                 return (
                   <article
                     key={project.title}
+                    data-preview-side="right"
                     onPointerEnter={(event) => showHoverPreview(project, event.currentTarget)}
                     onPointerLeave={() => setHovered(null)}
                     className="group grid grid-cols-[minmax(0,1fr)_2.75rem] gap-x-3 gap-y-1 px-3.5 py-2.5 transition-colors hover:bg-accent/25 md:grid-cols-[2rem_minmax(0,1.05fr)_minmax(0,1.45fr)_minmax(0,0.9fr)_minmax(0,1.05fr)_2.75rem] md:items-center"

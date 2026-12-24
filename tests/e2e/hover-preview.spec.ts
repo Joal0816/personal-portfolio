@@ -54,11 +54,19 @@ test.describe('project hover previews', () => {
     const preview = page.getByTestId('project-hover-preview')
     await expect(preview).toBeHidden()
 
-    // Selected work ledger row.
+    // Selected work ledger row: preview anchors to the right edge of the row.
     const ledgerRow = page.locator('#projects article').first()
     await scrollToCenterAndHover(page, ledgerRow)
     await expect(preview).toBeVisible()
     await expect(preview.locator('img, svg').first()).toBeVisible()
+    const rowBox = await ledgerRow.boundingBox()
+    const previewBox = await preview.boundingBox()
+    expect(rowBox).not.toBeNull()
+    expect(previewBox).not.toBeNull()
+    expect(previewBox!.x).toBeGreaterThan(rowBox!.x + rowBox!.width / 2)
+    expect(previewBox!.x + previewBox!.width).toBeGreaterThanOrEqual(
+      rowBox!.x + rowBox!.width - 24,
+    )
 
     await page.mouse.move(2, 2)
     await expect(preview).toBeHidden()

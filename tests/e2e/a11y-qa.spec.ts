@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Locator, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
 /**
@@ -74,6 +74,28 @@ async function scrollThroughPage(page: Page, step = 500, settleMs = 90) {
   await page.waitForTimeout(350)
 }
 
+async function waitForHeroEntrance(page: Page) {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() =>
+          Array.from(document.querySelectorAll<HTMLElement>('#top [style*="opacity"]')).every(
+            (element) => Number.parseFloat(getComputedStyle(element).opacity) >= 0.999,
+          ),
+        ),
+      { message: 'hero entrance animation should settle before scanning' },
+    )
+    .toBe(true)
+}
+
+async function waitForSurfaceOpacity(surface: Locator) {
+  await expect
+    .poll(() => surface.evaluate((element) => Number.parseFloat(getComputedStyle(element).opacity)), {
+      message: 'dialog entrance transition should settle before scanning',
+    })
+    .toBe(1)
+}
+
 async function currentTheme(page: Page): Promise<'light' | 'dark'> {
   return page.evaluate(() => (document.documentElement.classList.contains('dark') ? 'dark' : 'light'))
 }
@@ -96,6 +118,7 @@ test.describe('axe WCAG 2.0/2.1 A+AA', () => {
     await blockExternal(page)
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await waitForHeroEntrance(page)
     await scrollThroughPage(page)
 
     const failures: string[] = []
@@ -125,6 +148,8 @@ test.describe('axe WCAG 2.0/2.1 A+AA', () => {
     const dialog = page.getByRole('dialog', { name: title!, exact: true })
     await expect(dialog).toBeVisible()
     await expect(dialog.getByText('What it does')).toBeVisible()
+    await waitForHeroEntrance(page)
+    await waitForSurfaceOpacity(dialog)
 
     await expectNoAxeViolations(page, 'project modal dialog')
 
@@ -143,6 +168,8 @@ test.describe('axe WCAG 2.0/2.1 A+AA', () => {
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
     await expect(dialog.getByRole('img', { name: /certificate scan/i })).toBeVisible()
+    await waitForHeroEntrance(page)
+    await waitForSurfaceOpacity(dialog)
 
     await expectNoAxeViolations(page, 'certificate dialog')
 
@@ -168,6 +195,8 @@ test.describe('axe WCAG 2.0/2.1 A+AA', () => {
     // Let the greeting finish typing so the scan covers the settled panel.
     await expect(dialog.getByRole('status')).toHaveCount(0, { timeout: 5000 })
     await expect(dialog.getByRole('log')).toBeVisible()
+    await waitForHeroEntrance(page)
+    await waitForSurfaceOpacity(dialog)
 
     await expectNoAxeViolations(page, 'chat companion')
 

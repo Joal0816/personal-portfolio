@@ -93,7 +93,8 @@ primitives. Do not introduce a second token set or utility layer.
   copy. Alias domains (`additionalLinks`, e.g. SLIDE's `slide.akios.site` and
   `slide.joalvergs.tech`) render together as deployed links in the ledger, index and
   modal. Hovering a project row or card shows a floating 420px full-image preview
-  (desktop fine-pointer hover only), and clicking opens the detail
+  (desktop fine-pointer hover only; selected-work row previews anchor at the right
+  edge of the ledger, while index cards place the preview beside the card), and clicking opens the detail
   dialog. The modal uses optimised display images and has no code snippet section. The full
   index collapses to six rows by default and expands on demand or when filtering/search.
   Domain tabs and tag chips filter client-side; pinned projects stay first inside the
